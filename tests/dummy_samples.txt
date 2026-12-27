@@ -1,0 +1,144 @@
+# GarimPan (가림판) — synthetic dummy test set. 100% fabricated data.
+#
+# Nothing in this file is real: no real person, account, phone number, card,
+# address, device or secret appears here.
+#   * email domains : example.test / .example / .invalid (RFC 2606 reserved)
+#   * IPv4          : RFC 5737 documentation ranges 192.0.2.0/24, 198.51.100.0/24,
+#                     203.0.113.0/24 and private 10.0.0.0/8 dummies
+#   * IPv6          : RFC 3849 prefix 2001:db8::/32, link-local fe80::1, loopback ::1
+#   * cards         : 4000 0000 0000 000x / 5555 0000 0000 000x style test PANs
+#   * keys/tokens   : strings built only from the words DUMMY / FAKE / 0000…
+#   * phones / RRN  : all-zero or clearly sequential dummy digits
+#
+# File format
+#   @@CASE <id> | kind=detect|benign|limitation | expect=<TOKEN_1,TOKEN_2,...|NONE>
+#          [| custom=<word1,word2>] [| exclude=<value>] [| mode=simple]
+#          [| leak=<substring documented to survive redaction>] [| note=<description>]
+#   <sample text: every line until the next @@CASE or EOF>
+#
+#   detect     : expect= lists the tokens the masked output must contain, in order.
+#   benign     : expect=NONE — the text must come out completely unchanged.
+#   limitation : documented failure state — expect= is the honest (partial) result,
+#                and leak= must still be present, unredacted, in the masked output.
+
+# ---------------------------------------------------------------------------
+# 1. Detection cases — each runs against the regexes extracted from index.html
+# ---------------------------------------------------------------------------
+@@CASE email_basic | kind=detect | expect=EMAIL_1,EMAIL_2 | note=Two synthetic emails become numbered tokens
+Primary contact: alice.demo@example.test
+Backup contact: ops+billing@sample-mail.example
+
+@@CASE email_consistency | kind=detect | expect=EMAIL_1,EMAIL_1,EMAIL_2 | note=Same email always maps to the same token; a different email gets the next number
+Send the report to alice.demo@example.test, reply-to alice.demo@example.test, and escalate to bob.ops@contoso.example.
+
+@@CASE phone_kr_mobile | kind=detect | expect=PHONE_1,PHONE_2,PHONE_3 | note=Korean mobile numbers with 3- or 4-digit middle parts
+Field engineer: 010-0000-0000 / 011-000-0000 / 019-0000-0000
+
+@@CASE phone_intl_plus82 | kind=detect | expect=PHONE_1,PHONE_2,PHONE_3,PHONE_4 | note=+82 mobile forms and Korean landlines written without +82
+Hotline: +82-10-0000-0000 or +82 10 0000 0000, office 02-000-0000, branch 031-000-0000
+
+@@CASE phone_nohyphen | kind=detect | expect=PHONE_1 | note=Mobile number typed without separators
+Callback: 01000000000
+
+@@CASE rrn_hyphen | kind=detect | expect=RRN_1,RRN_2 | note=13-digit resident-ID-like dummy numbers (digit after the dash in 1-8)
+Dummy RRN: 900101-1234567 and 000101-2345678
+
+@@CASE rrn_nohyphen | kind=detect | expect=RRN_1 | note=Resident-ID-like dummy without the hyphen
+RRN 9001011234567 needs no hyphen to be caught
+
+@@CASE card_luhn_valid | kind=detect | expect=CARD_1,CARD_2,CARD_3 | note=Synthetic Luhn-valid 16-digit PANs in space, hyphen and contiguous forms
+Test PANs: 4000 0000 0000 0002, 5555-0000-0000-0008, 5100000000000008
+
+@@CASE api_openai_style | kind=detect | expect=APIKEY_1,APIKEY_2,APIKEY_3 | note=OpenAI / Anthropic style sk- key shapes
+OPENAI=sk-proj-DUMMYKEY0000000000000000 ANTHROPIC=sk-ant-DUMMYKEY0000000000000000 LEGACY=sk-DUMMYKEY0000000000000000
+
+@@CASE api_google_github_aws | kind=detect | expect=APIKEY_1,APIKEY_2,APIKEY_3 | note=Google AIza, GitHub ghp_ and AWS AKIA dummy key shapes (the Slack xox?- branch is not committed here: GitHub push protection blocks Slack-token-shaped literals)
+GOOGLE=AIzaSyDUMMYkey0000000000000000000000 GITHUB=ghp_DUMMY000000000000000000000000000000 AWS=AKIAFAKE000000000000
+
+@@CASE secret_kv_pairs | kind=detect | expect=SECRET_1,SECRET_2,SECRET_3,SECRET_4 | note=key=value secrets keep the key name and mask only the value
+password=FakePass123! api_key: "DUMMY_API_KEY_0001" DB_PASSWD: "dummyPassw0rd" token=DUMMYTOKEN98765
+
+@@CASE bearer_token | kind=detect | expect=TOKEN_1 | note=The whole Bearer credential (scheme word included) is replaced
+Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.DUMMYfake.payload0000
+
+@@CASE ip_ipv4 | kind=detect | expect=IP_1,IP_2,IP_3,IP_4 | note=IPv4 addresses from RFC 5737 documentation ranges and a private-range dummy
+Hosts: 192.0.2.10, 198.51.100.7, 203.0.113.42, 10.0.0.1
+
+@@CASE ip_ipv6_compressed | kind=detect | expect=IPV6_1,IPV6_2,IPV6_3,IPV6_4,IPV6_5 | note=Full and ::-compressed IPv6 forms
+IPv6: 2001:db8::1, fe80::1, ::1, 2001:db8:85a3::8a2e:370:7334, 2001:0db8:0000:0000:0000:0000:0000:0001
+
+@@CASE ip_many_ten | kind=detect | expect=IP_1,IP_2,IP_3,IP_4,IP_5,IP_6,IP_7,IP_8,IP_9,IP_10 | note=Ten distinct IPs produce two-digit tokens; restore must match [IP_10] before [IP_1]
+10.0.0.1 10.0.0.2 10.0.0.3 10.0.0.4 10.0.0.5 10.0.0.6 10.0.0.7 10.0.0.8 10.0.0.9 10.0.0.10
+
+@@CASE bizno_kr | kind=detect | expect=BIZNO_1 | note=Korean business registration number layout 3-2-5 (dummy)
+Business number: 000-00-00000
+
+@@CASE mixed_log | kind=detect | expect=EMAIL_1,IP_1,PHONE_1,CARD_1,TOKEN_1,APIKEY_1 | note=One synthetic support-log line mixing several sensitive types
+2026-12-27 16:17:02 WARN login failed user=alice.demo@example.test ip=198.51.100.7 phone=010-0000-0000 card=4000 0000 0000 0002 auth="Bearer eyJDUMMYtoken0000" key=sk-proj-DUMMYKEY0000000000000000
+
+@@CASE custom_words | kind=detect | expect=CUSTOM_1,CUSTOM_2,CUSTOM_3,CUSTOM_3 | custom=Project Falcon,Acme Robotics,Demo-Device-07 | note=User-supplied words are literal matches; longer words are tried first
+Project Falcon uses Acme Robotics Demo-Device-07 at site Demo-Device-07.
+
+@@CASE excluded_click | kind=detect | expect=EMAIL_2 | exclude=alice.demo@example.test | note=A value the user unchecks (clicks) stays raw everywhere and is dropped from the restore map
+To alice.demo@example.test, cc bob.ops@contoso.example, note alice.demo@example.test
+
+@@CASE simple_mode | kind=detect | expect=****,**** | mode=simple | note=Simple **** mode replaces every hit with **** and stores no restore map
+IP 192.0.2.10 email alice.demo@example.test
+
+# ---------------------------------------------------------------------------
+# 2. Benign text — false-positive guard (must pass through unchanged)
+# ---------------------------------------------------------------------------
+@@CASE benign_release_notes | kind=benign | expect=NONE | note=Versions, dates, times, prices and order IDs pass through untouched
+Release v0.1.2 on 2026-12-27 at 16:17. Price 12,000 KRW, order ORD-20261227-0001. No sensitive data in this note.
+
+@@CASE benign_korean_ops_message | kind=benign | expect=NONE | note=Ordinary Korean operational prose with a date and a count
+안녕하세요. 장비 점검 일정은 12월 28일 오전 9시입니다. 준비물은 드라이버와 랜 케이블 3개입니다.
+
+@@CASE benign_math_identifiers | kind=benign | expect=NONE | note=Build numbers, resolutions, ratios, ports and hex colors are not misclassified
+Build 20261227, resolution 1920x1080, pi 3.14159, port 8080, hex color #1d4ed8, library scikit-learn.
+
+@@CASE benign_url_paths | kind=benign | expect=NONE | note=A documentation URL and a filename are not treated as secrets
+See docs.example.test/guide/v1.2/setup and file report_2026-12-27.txt
+
+# ---------------------------------------------------------------------------
+# 3. Known limitations / bypass attempts — documented failure states
+#    (each case must leave the `leak=` substring unredacted)
+# ---------------------------------------------------------------------------
+@@CASE rrn_out_of_range | kind=limitation | expect=NONE | leak=900101-9123456 | note=Digit after the dash is 9, outside the [1-8] class the pattern accepts
+RRN-like dummy: 900101-9123456
+
+@@CASE card_luhn_invalid | kind=limitation | expect=NONE | leak=4000 0000 0000 0006 | note=16 digits in 4-4-4-4 layout but Luhn rejects it, so it is left as-is by design
+PAN candidate: 4000 0000 0000 0006
+
+@@CASE card_amex_15 | kind=limitation | expect=NONE | leak=3782 822463 10005 | note=15-digit Amex 4-6-5 grouping is not matched by the 4-4-4-4 card pattern
+Amex-style dummy: 3782 822463 10005
+
+@@CASE password_in_prose | kind=limitation | expect=NONE | leak=FakePass123 | note=SECRET needs : or = right after the keyword, so a password written in prose survives
+The account password is FakePass123 so please rotate it.
+
+@@CASE split_key_obfuscated | kind=limitation | expect=NONE | leak=sk-proj-FAKE | note=A key broken up with spaces defeats the contiguous sk-... token pattern
+Recovered fragment: sk-proj-FAKE KEY PART 0000000000 (split across two chunks)
+
+@@CASE email_obfuscated | kind=limitation | expect=NONE | leak=alice.demo【at】example【dot】test | note=An email written with bracketed words instead of @ and . is not recognised
+Contact: alice.demo【at】example【dot】test
+
+@@CASE unstructured_pii_name_address | kind=limitation | expect=NONE | leak=Kim Demo | note=Names and street addresses have no fixed pattern and are never auto-detected (use custom words instead)
+Customer: Kim Demo, 123 Sample Street, Demo City
+
+@@CASE short_sk_key | kind=limitation | expect=NONE | leak=sk-FAKE000123 | note=sk- strings shorter than the 16-character minimum are ignored
+Short dummy: sk-FAKE000123
+
+@@CASE jwt_without_bearer | kind=limitation | expect=NONE | leak=eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJkdW1teSJ9.DUMMYsig0000 | note=The TOKEN rule only fires when the JWT is preceded by the word Bearer
+Raw JWT: eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJkdW1teSJ9.DUMMYsig0000
+
+@@CASE ipv4_mapped_ipv6 | kind=limitation | expect=IPV6_1 | leak=.0.2.1 | note=IPv4-mapped IPv6 is not captured as one unit: the hex prefix ::ffff:192 is masked as IPV6_1 and the dotted tail .0.2.1 is left behind
+Mapped address: ::ffff:192.0.2.1
+
+@@CASE plus82_landline | kind=limitation | expect=NONE | leak=+82-2-000-0000 | note=+82 landlines are out of range: the +82 branch only accepts mobile prefixes +82 1x
+Seoul office: +82-2-000-0000
+
+@@CASE github_fine_grained_pat | kind=limitation | expect=NONE | leak=github_pat_DUMMY000000000000000000000000 | note=Fine-grained GitHub tokens use github_pat_ and do not match the gh[pousr]_ pattern
+GH value: github_pat_DUMMY000000000000000000000000
+
+@@CASE account_number_dash_groups | kind=limitation | expect=NONE | leak=110-000-000000 | note=Bank-account-like numbers in 3-3-6 layout match no pattern
+Account: 110-000-000000

@@ -1,5 +1,7 @@
 # 🔒 가림판 (GarimPan)
 
+> 🌐 **English README (Drawerrr AI data leakage safety challenge submission): [README_EN.md](README_EN.md)**
+
 **Local Text Redactor — AI에 올리기 전, 내 PC 브라우저에서만 민감정보를 일관 토큰으로 가리고 복원하는 초단순 단일 HTML 도구**
 
 **한 줄 정의 (KO)** — ChatGPT·Claude·Gemini 같은 외부 AI에 로그·설정·문서를 붙여넣기 전에, API 키·IP·이메일·전화번호·주민번호·카드번호·사업자번호를 **내 PC의 브라우저 메모리 안에서만** `[IP_1]`, `[EMAIL_1]` 같은 일관 토큰으로 가려 주고, AI가 돌려준 답변에 섞인 토큰을 원문으로 다시 복원해 주는 **단일 HTML 파일** 도구입니다.
