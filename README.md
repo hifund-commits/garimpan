@@ -4,9 +4,9 @@
 
 **Local Text Redactor — AI에 올리기 전, 내 PC 브라우저에서만 민감정보를 일관 토큰으로 가리고 복원하는 초단순 단일 HTML 도구**
 
-**한 줄 정의 (KO)** — ChatGPT·Claude·Gemini 같은 외부 AI에 로그·설정·문서를 붙여넣기 전에, API 키·IP·이메일·전화번호·주민번호·카드번호·사업자번호를 **내 PC의 브라우저 메모리 안에서만** `[IP_1]`, `[EMAIL_1]` 같은 일관 토큰으로 가려 주고, AI가 돌려준 답변에 섞인 토큰을 원문으로 다시 복원해 주는 **단일 HTML 파일** 도구입니다.
+**한 줄 정의 (KO)** — ChatGPT·Claude·Gemini 같은 외부 AI에 로그·설정·문서를 붙여넣기 전에, API 키·IP·이메일·전화번호·주민번호·카드번호·사업자번호·계좌번호(3-3-6)를 **내 PC의 브라우저 메모리 안에서만** `[IP_1]`, `[EMAIL_1]` 같은 일관 토큰으로 가려 주고, AI가 돌려준 답변에 섞인 토큰을 원문으로 다시 복원해 주는 **단일 HTML 파일** 도구입니다.
 
-**One-liner (EN)** — GarimPan is a single-file HTML redactor that masks sensitive values (API keys, IPs, emails, phone numbers, RRNs, card numbers, business numbers) into consistent tokens entirely inside your browser before you paste text into an external AI, then restores those tokens in the AI's reply. Zero network requests, zero storage, zero dependencies.
+**One-liner (EN)** — GarimPan is a single-file HTML redactor that masks sensitive values (API keys, IPs, emails, phone numbers, RRNs, card numbers, business numbers, 3-3-6 account numbers) into consistent tokens entirely inside your browser before you paste text into an external AI, then restores those tokens in the AI's reply. Zero network requests, zero storage, zero dependencies.
 
 👉 **라이브 데모 (Live demo): <https://hifund-commits.github.io/garimpan/>**
 
@@ -20,7 +20,7 @@
 |---|---|
 | **외부 전송 0건** | `Content-Security-Policy`: `default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; img-src data:; base-uri 'none'; form-action 'none'` — 브라우저가 네트워크 요청 자체를 차단 |
 | **저장소 0개** | `localStorage` · `sessionStorage` · Cookie · IndexedDB 사용 안 함. 입력과 치환표는 탭 메모리에만 존재하고 창을 닫으면 사라집니다 |
-| **외부 의존성 0개** | CDN · 외부 폰트 · 라이브러리 · 광고 · 분석 도구 없음. 약 26KB짜리 HTML 1개가 전부 |
+| **외부 의존성 0개** | CDN · 외부 폰트 · 라이브러리 · 광고 · 분석 도구 없음. 약 27KB짜리 HTML 1개가 전부 |
 | **메모리 전용 치환표** | `[IP_1]` ⇄ 원문 매핑은 현재 세션 메모리에만 있고 파일·서버 어디에도 남지 않음 |
 
 > **직접 확인하는 법**: 브라우저에서 `F12` → **Network** 탭을 연 상태로 파일을 올려 변환해 보세요. 외부 요청은 0건입니다.
@@ -30,7 +30,7 @@
 - **일관 토큰 치환** — 같은 값은 항상 같은 토큰(`[IP_1]`, `[EMAIL_1]` …)으로, 다른 값은 번호를 올려(`[IP_2]`) 가립니다.
 - **1회 패스 복원** — AI 답변에 섞인 토큰을 원문으로 한 번에 복원합니다(연쇄 치환 없음).
 - **하이라이트 대조** — 가려진 위치를 노란색으로 표시합니다. **클릭 = 제외/복구**, **드래그 = 놓친 단어 즉시 추가**.
-- **탐지 항목(개별 On/Off)** — API 키/토큰(`sk-…`, `AIza…`, `ghp_…`, `xox…`, `AKIA…`, `Bearer …`, `password=…`), IPv4/IPv6, 이메일, 전화번호(`+82` 포함), 주민번호(1~8), 카드번호(Luhn 검증), 사업자번호, 사용자 지정 단어.
+- **탐지 항목(개별 On/Off)** — API 키/토큰(`sk-…` 10자 이상, `AIza…`, `ghp_…`, `github_pat_…`, `xox…`, `AKIA…`, `Bearer …`, 맨 JWT `eyJ….eyJ….sig`, `password=…`, 산문 `password is …`), IPv4/IPv6(IPv4-mapped `::ffff:192.0.2.1` 포함), 이메일, 전화번호(`+82` 휴대폰·유선 포함), 주민번호(1~9), 카드번호(Luhn 검증, Amex 15자리 4-6-5 포함), 사업자번호, 계좌번호(3-3-6), 사용자 지정 단어.
 - **단순 `****` 모드** — 복원이 필요 없을 때는 모든 값을 `****`로 바꿔 끝냅니다.
 - **내보내기** — 결과 복사 또는 `*_redacted.txt`로 저장.
 - **닫기 전 경고** — 메모리에 치환표가 남아 있으면 새로고침·닫기 전에 확인 경고를 띄웁니다.
@@ -44,35 +44,44 @@
 - **개발·현장 로그**: `.log` · `.env` · `.yaml` · `.yml` · `.ini` · `.cfg` · `.conf` · `.py` · `.js` · `.ts` · `.cs` · `.sh` · `.ps1`
 - 파일 선택기에서는 `.htm`도 허용됩니다.
 
-**지원하지 않는 것** — `.pdf`, `.docx`, `.xlsx`, `.pptx`, `.hwpx` 같은 문서·스프레드시트, 이미지와 스캔 PDF, 구형 바이너리(`.doc` · `.xls` · `.ppt` · 구형 `.hwp`), 압축·DB 파일은 v0.1.2에서 읽지 않습니다(아래 로드맵 참고).
+**지원하지 않는 것** — `.pdf`, `.docx`, `.xlsx`, `.pptx`, `.hwpx` 같은 문서·스프레드시트, 이미지와 스캔 PDF, 구형 바이너리(`.doc` · `.xls` · `.ppt` · 구형 `.hwp`), 압축·DB 파일은 v0.2에서 읽지 않습니다(아래 로드맵 참고).
 
 ## ⚠️ 정직한 한계 고지
 
 - 가림판은 **정규식(패턴) 기반**입니다. **100% 완벽한 차단을 보장하지 않습니다.**
-- 이름 · 회사명 · 주소 · 계좌번호 · 계약 조건처럼 패턴이 없는 민감정보는 자동으로 잡지 못합니다. **업로드 전 노란 하이라이트 결과를 눈으로 1회 확인**하고, 놓친 단어는 드래그로 추가하거나 "추가로 가릴 단어"에 직접 적어 주세요.
-- 반대로 패턴에 걸린 정상 값(예: 날짜, 버전 번호)이 오탐될 수 있습니다. 클릭으로 제외하세요.
+- 이름 · 회사명 · 주소 · 계약 조건처럼 패턴이 없는 민감정보와, 3-3-6 형식이 아닌 계좌번호는 자동으로 잡지 못합니다. **업로드 전 노란 하이라이트 결과를 눈으로 1회 확인**하고, 놓친 단어는 드래그로 추가하거나 "추가로 가릴 단어"에 직접 적어 주세요.
+- 띄어 써서 조각낸 키(`sk-proj-FAKE KEY PART …`), 괄호로 위장한 이메일(`alice.demo【at】example【dot】test`), Luhn 검증에 실패하는 카드번호, 7번째 자리가 `0`인 주민번호형 숫자, 숫자가 없는 산문 비밀번호(`password is swordfish`), Amex(34/37)가 아닌 15자리 번호는 잡지 못합니다(정직한 한계, `tests/RESULTS.md` 참고).
+- 반대로 패턴에 걸린 정상 값(예: 날짜, 버전 번호, 3-3-6 형태의 임의 번호, `password is …` 뒤에 숫자가 든 문구)이 오탐될 수 있습니다. 클릭으로 제외하세요.
 - 정규식에는 오탐(가짜 양성)과 미탐(가짜 음성)이 모두 있을 수 있으며, 민감정보 보호의 마지막 책임은 **검수하는 사람**에게 있습니다.
 - 복원용 치환표는 저장되지 않으므로, 창을 닫으면 **복원이 불가능**해집니다.
 - 파일 읽기는 UTF-8 텍스트 기준입니다.
 
-## 🆕 v0.1.2 변경점
+## 🆕 v0.2 변경점 — 레드팀 우회 패치 (v0.1.2의 문서화된 미탐 13건 중 9건 수정)
 
-- **클릭 제외 시 치환표·건수 즉시 동기화** — 하이라이트에서 제외한 값이 복원 치환표와 통계에서 바로 빠집니다.
-- **드래그 즉시 추가** — 미리보기에서 놓친 단어를 드래그하면 "이 단어 가리기 추가" 버튼이 나타나 커스텀 단어로 바로 가립니다.
-- **닫기 전 경고(`beforeunload`)** — 메모리에 치환표가 남아 있는 상태에서 창을 닫거나 새로고침하면 확인 경고를 띄웁니다.
-- **모바일 복사 호환** — `navigator.clipboard` 의존을 제거하고 `execCommand('copy')` + 전체 선택 fallback으로 복사가 더 안정적으로 동작합니다.
+- **IPv4-mapped IPv6 완전 마스킹** — `::ffff:192.0.2.1`이 `[IPV6_1].0.2.1`로 남던 부분 마스킹을 고쳐, 주소 전체를 `[IPV6_1]` 하나로 가립니다(`::192.0.2.5`, `64:ff9b::192.0.2.33` 포함).
+- **GitHub fine-grained PAT** — `github_pat_…`를 `[APIKEY_n]`으로 잡습니다.
+- **`+82` 유선 전화** — `+82-2-000-0000`, `+82 2 0000 0000`, `+82-31-000-0000` 등 지역번호 `2`, `31~64` 형식을 `[PHONE_n]`으로 잡습니다.
+- **Amex 15자리 카드** — `3[47]` 접두사 + 4-6-5 형식(구분자 유무 무관)을 Luhn 검증 후 `[CARD_n]`으로 잡습니다.
+- **산문 비밀번호(보수적)** — `password is FakePass123` / `passwd is "…"`처럼 `is` 뒤의 값이 6자 이상이면서 **숫자를 포함**할 때만 값을 `[SECRET_n]`으로 가립니다. `password is required` 같은 일반 문장은 건드리지 않습니다.
+- **맨 JWT** — `Bearer` 없이 홀로 있는 `eyJ….eyJ….sig` 토큰을 `[TOKEN_n]`으로 잡습니다.
+- **짧은 `sk-` 키** — `sk-` 뒤 최소 길이를 16자에서 10자로 낮췄습니다(`sk-FAKE000123`).
+- **주민번호 7번째 자리 9** — 허용 범위를 `1~8`에서 `1~9`로 넓혔습니다(0은 직렬번호 오탐을 줄이려고 제외).
+- **계좌번호 3-3-6** — `110-000-000000` 형식을 `[ACCOUNT_n]`으로 잡습니다(새 체크박스 "계좌번호 (3-3-6)").
+- **남은 정직한 한계(수정 안 함)** — Luhn 실패 카드번호, 공백·괄호로 조각낸 키/이메일, 패턴 없는 이름·주소, 숫자 없는 산문 비밀번호, Amex가 아닌 15자리 번호, 주민번호 7번째 자리 0.
+- **회귀 검증** — 51건 합성 더미 테스트(탐지 33 · 정상 문장 10 · 한계 8) 전부 통과, 정상 문장 오탐 0건(새 규칙용 정상 문장 6건 추가).
 
 **버전 기록**
 
 - **v0.1** — 최초 단일 HTML (일관 토큰 치환/복원, 하이라이트 대조, CSP `connect-src 'none'`).
 - **v0.1.1** — `+82` 전화번호 미탐 수정, 주민번호 뒷자리 5~8·무하이픈 지원, 카드번호 Luhn 검증, IPv6 `::` 축약형 지원, 1회 패스 복원, 영문 부제 `Local Text Redactor` 병기.
-- **v0.1.2** — 위 v0.1.2 변경점 4가지.
+- **v0.1.2** — 클릭 제외 시 치환표·건수 즉시 동기화, 드래그 즉시 추가, 닫기 전 경고(`beforeunload`), 모바일 복사 호환.
+- **v0.2** — 위 v0.2 변경점(레드팀 우회 패치 9건 + 정상 문장 테스트 6건 + 계좌번호 체크박스).
 
 ## 🗺️ 확장 로드맵
 
-- **🟢 v0.1.x (현재 · 무료)** — 1군 텍스트 파일 22종 · 일관 치환/복원 · 클릭 제외 · 드래그 추가 · CSP `connect-src 'none'`
-- **🟡 v0.2 · 실무 문서 팩** — 텍스트형 **PDF** + **`.docx` · `.xlsx` · `.pptx` · `.hwpx`** (전부 인라인 번들 · 외부 통신 0건), 한국 주소/계좌 프리셋 등 UX 강화
-- **🟠 v0.3 / Pro · 업종별 프리셋 · 일괄 처리 · 다국어** — ① CS/장비 로그용 ② 개발자 `.env`/클라우드용 ③ 계약/견적서용 프리셋, 여러 파일 동시 변환·ZIP 저장, 한국어 · English · Español
+- **🟢 v0.2 (현재 · 무료)** — 1군 텍스트 파일 22종 · 일관 치환/복원 · 클릭 제외 · 드래그 추가 · CSP `connect-src 'none'` + 레드팀 우회 패치 9건
+- **🟡 v0.3 · 실무 문서 팩** — 텍스트형 **PDF** + **`.docx` · `.xlsx` · `.pptx` · `.hwpx`** (전부 인라인 번들 · 외부 통신 0건), 한국 주소/계좌 프리셋 등 UX 강화
+- **🟠 v0.4 / Pro · 업종별 프리셋 · 일괄 처리 · 다국어** — ① CS/장비 로그용 ② 개발자 `.env`/클라우드용 ③ 계약/견적서용 프리셋, 여러 파일 동시 변환·ZIP 저장, 한국어 · English · Español
 - **🔵 v1.0 Pro · 오프라인 데스크톱** — OCR 내장(스캔 PDF · 스크린샷) 등 수요가 확인될 때
 
 ## 🚀 사용법

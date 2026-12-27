@@ -6,20 +6,26 @@
 #   * IPv4          : RFC 5737 documentation ranges 192.0.2.0/24, 198.51.100.0/24,
 #                     203.0.113.0/24 and private 10.0.0.0/8 dummies
 #   * IPv6          : RFC 3849 prefix 2001:db8::/32, link-local fe80::1, loopback ::1
-#   * cards         : 4000 0000 0000 000x / 5555 0000 0000 000x style test PANs
+#   * cards         : 4000 0000 0000 000x / 5555 0000 0000 000x / 3782 822463 1000x test PANs
 #   * keys/tokens   : strings built only from the words DUMMY / FAKE / 0000…
-#   * phones / RRN  : all-zero or clearly sequential dummy digits
+#   * phones / RRN / accounts : all-zero or clearly sequential dummy digits
 #
 # File format
 #   @@CASE <id> | kind=detect|benign|limitation | expect=<TOKEN_1,TOKEN_2,...|NONE>
 #          [| custom=<word1,word2>] [| exclude=<value>] [| mode=simple]
-#          [| leak=<substring documented to survive redaction>] [| note=<description>]
+#          [| leak=<substring documented to survive redaction>]
+#          [| forbid=<comma-separated substrings that must NOT survive a detect case>]
+#          [| note=<description>]
 #   <sample text: every line until the next @@CASE or EOF>
 #
 #   detect     : expect= lists the tokens the masked output must contain, in order.
 #   benign     : expect=NONE — the text must come out completely unchanged.
 #   limitation : documented failure state — expect= is the honest (partial) result,
 #                and leak= must still be present, unredacted, in the masked output.
+#
+# v0.2 note: the nine v0.1.2 limitation cases that are now detected keep their case
+#            IDs (their note says "v0.1.2 limitation -> v0.2 fixed") so the
+#            before/after table in RESULTS.md maps 1:1.
 
 # ---------------------------------------------------------------------------
 # 1. Detection cases — each runs against the regexes extracted from index.html
@@ -37,17 +43,32 @@ Field engineer: 010-0000-0000 / 011-000-0000 / 019-0000-0000
 @@CASE phone_intl_plus82 | kind=detect | expect=PHONE_1,PHONE_2,PHONE_3,PHONE_4 | note=+82 mobile forms and Korean landlines written without +82
 Hotline: +82-10-0000-0000 or +82 10 0000 0000, office 02-000-0000, branch 031-000-0000
 
+@@CASE plus82_landline | kind=detect | expect=PHONE_1 | note=(v0.1.2 limitation -> v0.2 fixed) +82 landline with Seoul area code 2
+Seoul office: +82-2-000-0000
+
+@@CASE phone_plus82_landline_variants | kind=detect | expect=PHONE_1,PHONE_2,PHONE_3 | note=(v0.2 new) +82 landlines in hyphen and space forms, Seoul (area 2) and Gyeonggi (area 31)
+Seoul: +82-2-000-0000, +82 2 0000 0000, Gyeonggi: +82-31-000-0000
+
 @@CASE phone_nohyphen | kind=detect | expect=PHONE_1 | note=Mobile number typed without separators
 Callback: 01000000000
 
-@@CASE rrn_hyphen | kind=detect | expect=RRN_1,RRN_2 | note=13-digit resident-ID-like dummy numbers (digit after the dash in 1-8)
+@@CASE rrn_hyphen | kind=detect | expect=RRN_1,RRN_2 | note=13-digit resident-ID-like dummy numbers (digit after the dash in 1-9)
 Dummy RRN: 900101-1234567 and 000101-2345678
 
 @@CASE rrn_nohyphen | kind=detect | expect=RRN_1 | note=Resident-ID-like dummy without the hyphen
 RRN 9001011234567 needs no hyphen to be caught
 
+@@CASE rrn_out_of_range | kind=detect | expect=RRN_1 | note=(v0.1.2 limitation -> v0.2 fixed) digit 9 after the dash is now inside the [1-9] class
+RRN-like dummy: 900101-9123456
+
 @@CASE card_luhn_valid | kind=detect | expect=CARD_1,CARD_2,CARD_3 | note=Synthetic Luhn-valid 16-digit PANs in space, hyphen and contiguous forms
 Test PANs: 4000 0000 0000 0002, 5555-0000-0000-0008, 5100000000000008
+
+@@CASE card_amex_15 | kind=detect | expect=CARD_1 | note=(v0.1.2 limitation -> v0.2 fixed) 15-digit Amex 4-6-5 grouping, Luhn-valid
+Amex-style dummy: 3782 822463 10005
+
+@@CASE card_amex_15_variants | kind=detect | expect=CARD_1,CARD_2 | note=(v0.2 new) Amex 4-6-5 with hyphens and without any separator
+Amex hyphen: 3782-822463-10005 and contiguous: 378282246310005
 
 @@CASE api_openai_style | kind=detect | expect=APIKEY_1,APIKEY_2,APIKEY_3 | note=OpenAI / Anthropic style sk- key shapes
 OPENAI=sk-proj-DUMMYKEY0000000000000000 ANTHROPIC=sk-ant-DUMMYKEY0000000000000000 LEGACY=sk-DUMMYKEY0000000000000000
@@ -55,11 +76,26 @@ OPENAI=sk-proj-DUMMYKEY0000000000000000 ANTHROPIC=sk-ant-DUMMYKEY000000000000000
 @@CASE api_google_github_aws | kind=detect | expect=APIKEY_1,APIKEY_2,APIKEY_3 | note=Google AIza, GitHub ghp_ and AWS AKIA dummy key shapes (the Slack xox?- branch is not committed here: GitHub push protection blocks Slack-token-shaped literals)
 GOOGLE=AIzaSyDUMMYkey0000000000000000000000 GITHUB=ghp_DUMMY000000000000000000000000000000 AWS=AKIAFAKE000000000000
 
+@@CASE github_fine_grained_pat | kind=detect | expect=APIKEY_1 | note=(v0.1.2 limitation -> v0.2 fixed) fine-grained GitHub PAT shape github_pat_…
+GH value: github_pat_DUMMY000000000000000000000000
+
+@@CASE short_sk_key | kind=detect | expect=APIKEY_1 | note=(v0.1.2 limitation -> v0.2 fixed) sk- body minimum lowered from 16 to 10 characters
+Short dummy: sk-FAKE000123
+
 @@CASE secret_kv_pairs | kind=detect | expect=SECRET_1,SECRET_2,SECRET_3,SECRET_4 | note=key=value secrets keep the key name and mask only the value
 password=FakePass123! api_key: "DUMMY_API_KEY_0001" DB_PASSWD: "dummyPassw0rd" token=DUMMYTOKEN98765
 
+@@CASE password_in_prose | kind=detect | expect=SECRET_1 | note=(v0.1.2 limitation -> v0.2 fixed) "password is <value>" in prose where the value contains a digit
+The account password is FakePass123 so please rotate it.
+
+@@CASE password_in_prose_quoted | kind=detect | expect=SECRET_1 | note=(v0.2 new) quoted prose password keeps the quotes and masks only the value
+Reset note: the passwd is "FakePass123" until Friday.
+
 @@CASE bearer_token | kind=detect | expect=TOKEN_1 | note=The whole Bearer credential (scheme word included) is replaced
 Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.DUMMYfake.payload0000
+
+@@CASE jwt_without_bearer | kind=detect | expect=TOKEN_1 | note=(v0.1.2 limitation -> v0.2 fixed) bare JWT shaped eyJ….eyJ….sig without the word Bearer
+Raw JWT: eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJkdW1teSJ9.DUMMYsig0000
 
 @@CASE ip_ipv4 | kind=detect | expect=IP_1,IP_2,IP_3,IP_4 | note=IPv4 addresses from RFC 5737 documentation ranges and a private-range dummy
 Hosts: 192.0.2.10, 198.51.100.7, 203.0.113.42, 10.0.0.1
@@ -67,11 +103,20 @@ Hosts: 192.0.2.10, 198.51.100.7, 203.0.113.42, 10.0.0.1
 @@CASE ip_ipv6_compressed | kind=detect | expect=IPV6_1,IPV6_2,IPV6_3,IPV6_4,IPV6_5 | note=Full and ::-compressed IPv6 forms
 IPv6: 2001:db8::1, fe80::1, ::1, 2001:db8:85a3::8a2e:370:7334, 2001:0db8:0000:0000:0000:0000:0000:0001
 
+@@CASE ipv4_mapped_ipv6 | kind=detect | expect=IPV6_1 | forbid=.0.2.1 | note=(v0.1.2 limitation -> v0.2 fixed) IPv4-mapped IPv6 is captured as one unit, no dotted tail survives
+Mapped address: ::ffff:192.0.2.1
+
+@@CASE ipv4_mapped_ipv6_variants | kind=detect | expect=IPV6_1,IPV6_2,IPV6_3 | forbid=.51.100.7,.0.2.5,.0.2.33 | note=(v0.2 new) IPv4-mapped / IPv4-compatible / NAT64 IPv6 forms; no dotted tail may survive
+Mapped: ::ffff:198.51.100.7, ::192.0.2.5, 64:ff9b::192.0.2.33
+
 @@CASE ip_many_ten | kind=detect | expect=IP_1,IP_2,IP_3,IP_4,IP_5,IP_6,IP_7,IP_8,IP_9,IP_10 | note=Ten distinct IPs produce two-digit tokens; restore must match [IP_10] before [IP_1]
 10.0.0.1 10.0.0.2 10.0.0.3 10.0.0.4 10.0.0.5 10.0.0.6 10.0.0.7 10.0.0.8 10.0.0.9 10.0.0.10
 
 @@CASE bizno_kr | kind=detect | expect=BIZNO_1 | note=Korean business registration number layout 3-2-5 (dummy)
 Business number: 000-00-00000
+
+@@CASE account_number_dash_groups | kind=detect | expect=ACCOUNT_1 | note=(v0.1.2 limitation -> v0.2 fixed) bank-account-like 3-3-6 layout
+Account: 110-000-000000
 
 @@CASE mixed_log | kind=detect | expect=EMAIL_1,IP_1,PHONE_1,CARD_1,TOKEN_1,APIKEY_1 | note=One synthetic support-log line mixing several sensitive types
 2026-12-27 16:17:02 WARN login failed user=alice.demo@example.test ip=198.51.100.7 phone=010-0000-0000 card=4000 0000 0000 0002 auth="Bearer eyJDUMMYtoken0000" key=sk-proj-DUMMYKEY0000000000000000
@@ -100,21 +145,33 @@ Build 20261227, resolution 1920x1080, pi 3.14159, port 8080, hex color #1d4ed8, 
 @@CASE benign_url_paths | kind=benign | expect=NONE | note=A documentation URL and a filename are not treated as secrets
 See docs.example.test/guide/v1.2/setup and file report_2026-12-27.txt
 
+@@CASE benign_password_prose_required | kind=benign | expect=NONE | note=(v0.2 new) ordinary "password is required/validated" prose has no digit in the value so it is not redacted
+A strong password is required to continue. The password is validated on the server. The token is valid until Friday.
+
+@@CASE benign_git_hashes | kind=benign | expect=NONE | note=(v0.2 new) short and full git commit hashes are not keys or IDs
+Commits 8f3dbef and 8f3dbef9a1c2d3e4f5b6a7c8d9e0f1a2b3c4d5e6 are in the log.
+
+@@CASE benign_versions_timestamps | kind=benign | expect=NONE | note=(v0.2 new) version strings, timestamps, build stamps and a sha256 digest pass through
+Version v0.2.0 at 2026-12-27 16:17:02, build 20261227.1617, sha256 6026cf2e383d0c1733f6b06647bbe778bbf809b6a50d92fd9a1af63e41c79fba.
+
+@@CASE benign_ip_like_math | kind=benign | expect=NONE | note=(v0.2 new) out-of-range IPv4-like numbers and ratios are left alone
+Math: pi 3.14159, ratio 16:9, bounds 10.0.0.256 and 999.999.999.999, port 8080.
+
+@@CASE benign_non_account_dash_groups | kind=benign | expect=NONE | note=(v0.2 new) dash groups that are not 3-3-6 (2-3-6, 3-2-6, 3-3-5) are not treated as account numbers
+References: 11-000-000000 (2-3-6), 110-00-000000 (3-2-6), 110-000-00000 (3-3-5).
+
+@@CASE benign_sk_words | kind=benign | expect=NONE | note=(v0.2 new) words containing sk- mid-word (task-list, disk-…, risk-free) are not API keys
+Words like task-list, disk-2026-12-27, and risk-free are not API keys.
+
 # ---------------------------------------------------------------------------
 # 3. Known limitations / bypass attempts — documented failure states
 #    (each case must leave the `leak=` substring unredacted)
 # ---------------------------------------------------------------------------
-@@CASE rrn_out_of_range | kind=limitation | expect=NONE | leak=900101-9123456 | note=Digit after the dash is 9, outside the [1-8] class the pattern accepts
-RRN-like dummy: 900101-9123456
-
 @@CASE card_luhn_invalid | kind=limitation | expect=NONE | leak=4000 0000 0000 0006 | note=16 digits in 4-4-4-4 layout but Luhn rejects it, so it is left as-is by design
 PAN candidate: 4000 0000 0000 0006
 
-@@CASE card_amex_15 | kind=limitation | expect=NONE | leak=3782 822463 10005 | note=15-digit Amex 4-6-5 grouping is not matched by the 4-4-4-4 card pattern
-Amex-style dummy: 3782 822463 10005
-
-@@CASE password_in_prose | kind=limitation | expect=NONE | leak=FakePass123 | note=SECRET needs : or = right after the keyword, so a password written in prose survives
-The account password is FakePass123 so please rotate it.
+@@CASE card_amex_luhn_invalid | kind=limitation | expect=NONE | leak=3782 822463 10006 | note=(v0.2 new) 15-digit Amex layout but Luhn rejects it, so it is left as-is by design
+Amex-style dummy: 3782 822463 10006
 
 @@CASE split_key_obfuscated | kind=limitation | expect=NONE | leak=sk-proj-FAKE | note=A key broken up with spaces defeats the contiguous sk-... token pattern
 Recovered fragment: sk-proj-FAKE KEY PART 0000000000 (split across two chunks)
@@ -125,20 +182,11 @@ Contact: alice.demo【at】example【dot】test
 @@CASE unstructured_pii_name_address | kind=limitation | expect=NONE | leak=Kim Demo | note=Names and street addresses have no fixed pattern and are never auto-detected (use custom words instead)
 Customer: Kim Demo, 123 Sample Street, Demo City
 
-@@CASE short_sk_key | kind=limitation | expect=NONE | leak=sk-FAKE000123 | note=sk- strings shorter than the 16-character minimum are ignored
-Short dummy: sk-FAKE000123
+@@CASE rrn_seventh_digit_zero | kind=limitation | expect=NONE | leak=900101-0123456 | note=(v0.2 new) 7th digit 0 stays outside the [1-9] class on purpose (reduces serial-number collisions); only 9 was added
+RRN-like dummy: 900101-0123456
 
-@@CASE jwt_without_bearer | kind=limitation | expect=NONE | leak=eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJkdW1teSJ9.DUMMYsig0000 | note=The TOKEN rule only fires when the JWT is preceded by the word Bearer
-Raw JWT: eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJkdW1teSJ9.DUMMYsig0000
+@@CASE password_in_prose_no_digit | kind=limitation | expect=NONE | leak=swordfish | note=(v0.2 new) the prose password rule requires a digit in the value, so an all-letter prose password is missed
+The password is swordfish so please change it.
 
-@@CASE ipv4_mapped_ipv6 | kind=limitation | expect=IPV6_1 | leak=.0.2.1 | note=IPv4-mapped IPv6 is not captured as one unit: the hex prefix ::ffff:192 is masked as IPV6_1 and the dotted tail .0.2.1 is left behind
-Mapped address: ::ffff:192.0.2.1
-
-@@CASE plus82_landline | kind=limitation | expect=NONE | leak=+82-2-000-0000 | note=+82 landlines are out of range: the +82 branch only accepts mobile prefixes +82 1x
-Seoul office: +82-2-000-0000
-
-@@CASE github_fine_grained_pat | kind=limitation | expect=NONE | leak=github_pat_DUMMY000000000000000000000000 | note=Fine-grained GitHub tokens use github_pat_ and do not match the gh[pousr]_ pattern
-GH value: github_pat_DUMMY000000000000000000000000
-
-@@CASE account_number_dash_groups | kind=limitation | expect=NONE | leak=110-000-000000 | note=Bank-account-like numbers in 3-3-6 layout match no pattern
-Account: 110-000-000000
+@@CASE imei_15_digits | kind=limitation | expect=NONE | leak=351234567890123 | note=(v0.2 new) 15-digit non-Amex number (IMEI-like) — the 15-digit card branch only accepts Amex prefixes 34/37 with Luhn
+Device IMEI: 351234567890123

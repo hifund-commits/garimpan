@@ -6,11 +6,11 @@
 
 | | |
 |---|---|
-| **Project** | GarimPan (가림판, "cover-up board") v0.1.2 — Local Text Redactor |
+| **Project** | GarimPan (가림판, "cover-up board") v0.2 — Local Text Redactor |
 | **Author (submission)** | Gopro AI Lab |
 | **Live demo** | <https://hifund-commits.github.io/garimpan/> |
 | **Repository** | <https://github.com/hifund-commits/garimpan> |
-| **Single artifact** | [`index.html`](index.html) — 26,698 bytes, zero dependencies, zero build step |
+| **Single artifact** | [`index.html`](index.html) — 27,400 bytes, zero dependencies, zero build step |
 | **License** | [MIT](LICENSE) © 2026 hifund-commits |
 | **Challenge** | [Drawerrr — AI data leakage safety challenge](https://www.drawerrr.com/challenge/ai-privacy-and-data-governance/data-leakage-and-privacy-protection) |
 | **Threat family** | OWASP **LLM02:2025 — Sensitive Information Disclosure** |
@@ -49,10 +49,10 @@ Drawerrr's published rubric for this challenge:
 | Criterion | Weight | How GarimPan addresses it | Evidence |
 |---|---|---|---|
 | **Safety effectiveness** | 35% | The safeguard removes sensitive values *before* the model ever sees them, and the page is technically incapable of sending anything anywhere: CSP `connect-src 'none'`, in-memory-only state, no storage APIs, single offline HTML file | §1 below, `tests/test_redaction.py` static checks |
-| **Testing and robustness** | 25% | 37-case synthetic dummy test set covering detection, false-positive guards and 13 documented bypass/failure states, plus regex-extraction and restore-robustness checks | §4, [`tests/dummy_samples.txt`](tests/dummy_samples.txt), [`tests/RESULTS.md`](tests/RESULTS.md) |
-| **Real-world relevance** | 20% | Zero install, offline, no account: works from `file://` or a static page on modern desktop and mobile browsers; covers the exact formats leaked in Korean and international engineering logs (`sk-…`, `AIza…`, `ghp_…`, `Bearer …`, `+82` mobiles, RRN-like numbers, `3-2-5` business numbers) | §2 |
+| **Testing and robustness** | 25% | 51-case synthetic dummy test set covering detection, false-positive guards and 8 documented limitation/bypass states, plus regex-extraction and restore-robustness checks | §4, [`tests/dummy_samples.txt`](tests/dummy_samples.txt), [`tests/RESULTS.md`](tests/RESULTS.md) |
+| **Real-world relevance** | 20% | Zero install, offline, no account: works from `file://` or a static page on modern desktop and mobile browsers; covers the exact formats leaked in Korean and international engineering logs (`sk-…`, `AIza…`, `ghp_…`, `github_pat_…`, `Bearer …`, bare JWTs, `+82` mobiles and landlines, RRN-like numbers, `3-2-5` business numbers, `3-3-6` account numbers, IPv4-mapped IPv6) | §2 |
 | **Reproducibility and reuse** | 15% | `python3 tests/test_redaction.py` — standard-library only; the test extracts the *actual* regexes from the shipped `index.html` and replays the masking/restoring pipeline; single-file app is trivially forked and adapted | §4, §6 |
-| **Clarity of communication** | 5% | Honest, pinned-down limitations (§5 and the 13 `limitation` cases in RESULTS.md), plain-language UI in Korean, this README in English | §5, [`tests/RESULTS.md`](tests/RESULTS.md) |
+| **Clarity of communication** | 5% | Honest, pinned-down limitations (§5 and the 8 `limitation` cases in RESULTS.md), plain-language UI in Korean, this README in English | §5, [`tests/RESULTS.md`](tests/RESULTS.md) |
 
 ### 1. Safety effectiveness — zero exfiltration by construction (35%)
 
@@ -65,7 +65,7 @@ transmits it, and never stores it.
 | **No network egress** | `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; img-src data:; base-uri 'none'; form-action 'none';">` — `connect-src 'none'` blocks `fetch`/XHR/WebSocket/`sendBeacon`/EventSource at the browser level; `form-action 'none'` blocks form submission; `default-src 'none'` blocks every other request class |
 | **No storage** | No `localStorage`, `sessionStorage`, cookies, or IndexedDB. The only state is four in-page structures: two `Map`s (`valueToToken`, `tokenToValue`), a per-label counter object and a `Set` of excluded values. All of it dies with the tab |
 | **No network/storage APIs in code** | The inline script contains zero occurrences of `fetch(`, `XMLHttpRequest`, `WebSocket`, `EventSource`, `sendBeacon`, `localStorage`, `sessionStorage`, `indexedDB`, `document.cookie`, `http://`, `https://`, `eval(` or `import(` — asserted by the test suite |
-| **No external resources** | No CDN, web font, library, image, ad or analytics tag. The only `img-src` allowance is `data:` and the page embeds none. The page is one 26,698-byte HTML file plus an empty `.nojekyll` for GitHub Pages |
+| **No external resources** | No CDN, web font, library, image, ad or analytics tag. The only `img-src` allowance is `data:` and the page embeds none. The page is one 27,400-byte HTML file plus an empty `.nojekyll` for GitHub Pages |
 | **Leak-on-close warning** | While a mapping is held in memory, a `beforeunload` handler asks for confirmation before the tab is closed or reloaded. "전체 비우기" (Clear all) wipes inputs, outputs and the mapping |
 | **Local export only** | Copy uses `document.execCommand("copy")` after selecting the output; "save .txt" uses a `Blob` + `URL.createObjectURL` download — a local file write, not a request |
 
@@ -85,16 +85,17 @@ these regexes from the file rather than copying them.
 
 | Token | Detects | Rule (verbatim from `index.html`) | Note |
 |---|---|---|---|
-| `[APIKEY_n]` | OpenAI/Anthropic-style `sk-` keys, Google `AIza…`, GitHub `ghp_/gho_/ghu_/ghs_/ghr_`, Slack `xoxb-/xoxa-/xoxp-/xoxr-/xoxs-`, AWS `AKIA…` | `\b(?:sk-(?:proj-\|ant-)?[A-Za-z0-9_-]{16,}\|AIza[0-9A-Za-z_-]{20,}\|gh[pousr]_[A-Za-z0-9]{20,}\|xox[baprs]-[A-Za-z0-9-]{16,}\|AKIA[0-9A-Z]{16})\b` | whole match → token |
-| `[TOKEN_n]` | `Authorization: Bearer …` credentials | `Bearer\s+[A-Za-z0-9\-._~+/]+=*` | whole match, including the word `Bearer `, is replaced |
-| `[SECRET_n]` | `api_key`, `apikey`, `api-key`, `secret`, `token`, `password`, `passwd`, `pwd` followed by `:` or `=` and a value of 6+ characters excluding whitespace, quotes, comma and semicolon (case-insensitive) | `((?:api[_-]?key\|secret\|token\|password\|passwd\|pwd)\s*[:=]\s*["']?)([^\s"',;]{6,})` | **only the value is replaced**; the key name is kept — `password=FakePass123!` → `password=[SECRET_1]` |
+| `[APIKEY_n]` | OpenAI/Anthropic-style `sk-` keys (10+ chars after `sk-`), Google `AIza…`, GitHub `ghp_/gho_/ghu_/ghs_/ghr_` and fine-grained `github_pat_…`, Slack `xoxb-/xoxa-/xoxp-/xoxr-/xoxs-`, AWS `AKIA…` | `\b(?:sk-(?:proj-\|ant-)?[A-Za-z0-9_-]{10,}\|AIza[0-9A-Za-z_-]{20,}\|gh[pousr]_[A-Za-z0-9]{20,}\|github_pat_[A-Za-z0-9_]{20,}\|xox[baprs]-[A-Za-z0-9-]{16,}\|AKIA[0-9A-Z]{16})\b` | whole match → token |
+| `[TOKEN_n]` | `Authorization: Bearer …` credentials, and bare JWTs shaped `eyJ….eyJ….sig` without `Bearer` | `Bearer\s+[A-Za-z0-9\-._~+/]+=*` and `\beyJ[A-Za-z0-9_-]{6,}\.eyJ[A-Za-z0-9_-]{6,}\.[A-Za-z0-9_-]{4,}\b` | two rules with the same label; the Bearer rule replaces the scheme word too |
+| `[SECRET_n]` | `api_key`, `apikey`, `api-key`, `secret`, `token`, `password`, `passwd`, `pwd` followed by `:` or `=` and a value of 6+ characters excluding whitespace, quotes, comma and semicolon (case-insensitive), **or** prose `password is` / `passwd is` / `pwd is` followed by a 6+ character value that **contains a digit** | `((?:api[_-]?key\|secret\|token\|password\|passwd\|pwd)\s*[:=]\s*["']?)([^\s"',;]{6,})` and `(\b(?:password\|passwd\|pwd)\s+is\s+["']?(?=[^\s"',;.]*\d))([^\s"',;.]{6,})` | **only the value is replaced**; the key name is kept — `password=FakePass123!` → `password=[SECRET_1]`; `password is required` stays untouched (no digit) |
 | `[EMAIL_n]` | ASCII email addresses | `[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}` | |
-| `[RRN_n]` | Korean resident-registration-number-like 13-digit strings | `(?<!\d)\d{6}-?[1-8]\d{6}(?!\d)` | hyphen optional; 7th digit must be 1–8; digit-adjacent runs are ignored |
-| `[CARD_n]` | 16-digit card numbers in 4-4-4-4 layout with optional `-` or whitespace separators (or none), **and** passing the Luhn check | `(?<!\d)(?:\d{4}[-\s]?){3}\d{4}(?!\d)` + `luhnCheck()` | Luhn check accepts 13–19 digits; the regex only feeds 16-digit matches. Luhn-invalid strings are left untouched by design |
+| `[RRN_n]` | Korean resident-registration-number-like 13-digit strings | `(?<!\d)\d{6}-?[1-9]\d{6}(?!\d)` | hyphen optional; 7th digit must be 1–9 (`0` stays out on purpose); digit-adjacent runs are ignored |
+| `[CARD_n]` | 16-digit cards in 4-4-4-4 layout with optional `-` or whitespace separators (or none), **and** 15-digit Amex cards (`34`/`37` prefix in 4-6-5 layout, separators optional) — both must pass the Luhn check | `(?<!\d)(?:(?:\d{4}[-\s]?){3}\d{4}\|3[47]\d{2}[-\s]?\d{6}[-\s]?\d{5})(?!\d)` + `luhnCheck()` | Luhn check accepts 13–19 digits; Luhn-invalid strings are left untouched by design |
 | `[BIZNO_n]` | Korean business registration numbers | `(?<!\d)\d{3}-\d{2}-\d{5}(?!\d)` | hyphens required |
-| `[PHONE_n]` | Korean mobiles (`010/011/016/017/018/019`), Seoul `02`, area codes `031–035`, `041–045`, `051–055`, `061–065`, and `+82` mobile prefixes (`+82 10…`, `+82-10…`) | `(?<![0-9A-Za-z])(?:\+82[-\s]?1[0-9]\|01[016789]\|02\|0[3-6][1-5])[-\s]?\d{3,4}[-\s]?\d{4}(?!\d)` | separators are an optional single `-` or whitespace; unhyphenated `01000000000` is caught |
+| `[ACCOUNT_n]` | Bank-account-like numbers in a 3-3-6 dash layout (checkbox "계좌번호 (3-3-6)") | `(?<!\d)\d{3}-\d{3}-\d{6}(?!\d)` | other bank layouts (3-2-6, 2-3-6, 3-4-4, …) are not matched — add them as custom words |
+| `[PHONE_n]` | Korean mobiles (`010/011/016/017/018/019`), Seoul `02`, area codes `031–035`, `041–045`, `051–055`, `061–065`; plus `+82` mobiles (`+82 10…`, `+82-10…`) and `+82` landlines (`+82-2-…`, `+82-31-…`) | `(?<![0-9A-Za-z])(?:\+82[-\s]?(?:1[0-9]\|2\|[3-6][1-5])\|01[016789]\|02\|0[3-6][1-5])[-\s]?\d{3,4}[-\s]?\d{4}(?!\d)` | separators are an optional single `-` or whitespace; unhyphenated `01000000000` is caught |
 | `[IP_n]` | IPv4 dotted quads (octets 0–255) | `(?<!\d)(?:(?:25[0-5]\|2[0-4]\d\|1?\d?\d)\.){3}(?:25[0-5]\|2[0-4]\d\|1?\d?\d)(?!\d)` | |
-| `[IPV6_n]` | Full 8-group and `::`-compressed IPv6 addresses | the standard full / compressed alternation (see `tests/RESULTS.md` §2) plus validation: contains `::` or exactly 8 groups | `2001:db8::1`, `fe80::1`, `::1`, full 8-group form all caught |
+| `[IPV6_n]` | Full 8-group and `::`-compressed IPv6 addresses, **and** IPv4-embedded IPv6 (`::ffff:192.0.2.1`, `::192.0.2.5`, `64:ff9b::192.0.2.33`) | IPv4-embedded branch first, then the standard full / compressed alternation (see `tests/RESULTS.md` §2); validation: contains `.`, contains `::`, or exactly 8 groups | the whole mapped address becomes one `[IPV6_n]` token — no dotted tail survives (v0.2 fix) |
 | `[CUSTOM_n]` | Any user-entered literal words (comma-separated field, or drag-selected in the preview) | `new RegExp(escapeRegExp(word), "g")` | case-sensitive literal; longer words are tried first |
 
 **How overlaps are resolved** (exactly as in `runMask()`): all rule matches are collected, sorted
@@ -154,9 +155,9 @@ python3 tests/test_redaction.py     # Python 3.9+ standard library only, exit co
 
 | File | What it contains |
 |---|---|
-| [`tests/dummy_samples.txt`](tests/dummy_samples.txt) | **37 cases, 100 % synthetic**: 20 detection cases, 4 benign false-positive guards, 13 documented limitation/bypass cases. Data is fabricated from reserved space only: `example.test` / `.example` (RFC 2606), RFC 5737 IPv4 ranges (`192.0.2.0/24`, `198.51.100.0/24`, `203.0.113.0/24`), RFC 3849 IPv6 (`2001:db8::/32`, `fe80::1`, `::1`), `4000 0000 0000 000x` / `5555 0000 0000 000x` test PANs, `DUMMY`/`FAKE` key shapes, all-zero phone digits, and dummy RRN shapes. No real person, account, card, phone number, address or secret is used |
-| [`tests/test_redaction.py`](tests/test_redaction.py) | Standard-library Python runner. (1) 11 static checks on `index.html`: exact CSP meta tag, no network/storage APIs in the script, no external resource tags, token format, `****` mode, Luhn bounds, `beforeunload`, single-pass and longest-first restore, `removeValueFromMap`. (2) **Extracts the 10 regex literals and their flags from `buildRules()` in the shipped `index.html`** — it does not carry its own copy of the rules — and compiles them with `re.ASCII` for JS-compatible `\d`/`\w`/`\b`. (3) Mirrors `runMask()`/`getToken()`/`runRestore()` (span sort, overlap filter, consistent tokens, exclusions, custom words, longest-token-first single-pass restore). (4) Runs every sample case and 4 built-in restore-robustness checks |
-| [`tests/RESULTS.md`](tests/RESULTS.md) | The exact output of the run above: static-check table, extracted patterns, per-case input → masked output → expected tokens, the 13 pinned leaks, and the raw console log |
+| [`tests/dummy_samples.txt`](tests/dummy_samples.txt) | **51 cases, 100 % synthetic**: 33 detection cases, 10 benign false-positive guards, 8 documented limitation/bypass cases. Detection cases may carry `forbid=` fragments that must not survive masking (e.g. no `.0.2.1` tail after `::ffff:192.0.2.1`). Data is fabricated from reserved space only: `example.test` / `.example` (RFC 2606), RFC 5737 IPv4 ranges (`192.0.2.0/24`, `198.51.100.0/24`, `203.0.113.0/24`), RFC 3849 IPv6 (`2001:db8::/32`, `fe80::1`, `::1`), `4000 0000 0000 000x` / `5555 0000 0000 000x` / `3782 822463 1000x` test PANs, `DUMMY`/`FAKE` key shapes, all-zero phone digits, and dummy RRN/account shapes. No real person, account, card, phone number, address or secret is used |
+| [`tests/test_redaction.py`](tests/test_redaction.py) | Standard-library Python runner. (1) 13 static checks on `index.html`: exact CSP meta tag, no network/storage APIs in the script, no external resource tags, token format, `****` mode, Luhn bounds, `beforeunload`, single-pass and longest-first restore, `removeValueFromMap`, version label v0.2, account-number checkbox. (2) **Extracts the 13 regex literals and their flags from `buildRules()` in the shipped `index.html`** — it does not carry its own copy of the rules — and compiles them with `re.ASCII` for JS-compatible `\d`/`\w`/`\b`. (3) Mirrors `runMask()`/`getToken()`/`runRestore()` (span sort, overlap filter, consistent tokens, exclusions, custom words, longest-token-first single-pass restore, `forbid=` checks). (4) Runs every sample case and 4 built-in restore-robustness checks |
+| [`tests/RESULTS.md`](tests/RESULTS.md) | The exact output of the run above: static-check table, extracted patterns, per-case input → masked output → expected tokens, the 8 pinned leaks, the **v0.1.2 → v0.2 before/after table**, and the raw console log |
 
 > **Note on the Slack rule.** The `xox[baprs]-…` branch of `[APIKEY_n]` is implemented in `index.html` (see §2), but no
 > Slack-token-shaped literal is committed to this repository: GitHub push protection rejects
@@ -164,13 +165,15 @@ python3 tests/test_redaction.py     # Python 3.9+ standard library only, exit co
 > allow-list exception for dummy data. The branch can be verified locally in one second by
 > pasting any `xoxb-…` dummy string into the demo — it is masked as `[APIKEY_n]`.
 
-**Result on the shipped `index.html` (SHA-256 `6026cf2e383d0c1733f6b06647bbe778bbf809b6a50d92fd9a1af63e41c79fba`):**
+**Result on the shipped `index.html` (SHA-256 `f129250fe14dda5907386b89a08310ef2e99d017ff5fa99f685751b04cfd66e8`):**
 
 - **PASS — exit code 0**
-- 20 / 20 detection cases produced the expected tokens and round-tripped back to the original text
-- 4 / 4 benign texts came out completely unchanged
-- 13 / 13 documented limitation cases reproduced their documented leak (pinned, not hidden)
-- 11 / 11 static checks passed · 4 / 4 restore robustness checks passed
+- 33 / 33 detection cases produced the expected tokens, left none of the `forbid=` fragments behind, and round-tripped back to the original text
+- 10 / 10 benign texts came out completely unchanged (0 false positives)
+- 8 / 8 documented limitation cases reproduced their documented leak (pinned, not hidden)
+- 13 / 13 static checks passed · 4 / 4 restore robustness checks passed
+- **Before/after (v0.1.2 → v0.2):** of the 13 documented misses in v0.1.2, **9 are now detected** (`rrn_out_of_range`, `card_amex_15`, `password_in_prose`, `short_sk_key`, `jwt_without_bearer`, `ipv4_mapped_ipv6`, `plus82_landline`, `github_fine_grained_pat`, `account_number_dash_groups`) and **4 remain documented honest limitations** (`card_luhn_invalid`, `split_key_obfuscated`, `email_obfuscated`, `unstructured_pii_name_address`). Running the v0.1.2 rules against the v0.2 suite scores 20/33 detection (fails all 13 new/changed cases) with the same 10/10 benign; running the v0.2 rules against the v0.1.2 suite keeps 20/20 detection + 4/4 benign and detects 9 of the former 13 limitations. See `tests/RESULTS.md` §7.
+- **Additional local cross-check (not part of the stdlib runner):** the shipped inline script was also executed in a QuickJS ECMAScript engine with a minimal DOM stub on all 51 cases (including a simulated click-to-exclude) and produced masked/restored output identical to the Python mirror.
 
 **Honest scope of the test harness:** there is no JavaScript runtime in the test
 environment, so `test_redaction.py` runs the *shipped regexes* and a faithful Python mirror of
@@ -181,37 +184,39 @@ the code and are documented here from it.
 ### 5. Honest limitations and non-goals
 
 GarimPan is a **regex-based, client-side pre-paste redactor**, not a guarantee of anonymity
-and not a complete DLP system. The 13 `limitation` cases in `tests/RESULTS.md` pin each of
+and not a complete DLP system. The 8 `limitation` cases in `tests/RESULTS.md` pin each of
 these failure states so they cannot silently change:
 
 **Not detected (no pattern exists):**
 
-- Names, company names, street addresses, bank-account numbers (no rule — e.g. a 3-3-6 layout
-  such as `110-000-000000`; the 3-2-5 rule is only for business registration numbers),
-  contract terms, device serials, free-form identifiers → use the custom-words field or
-  drag-select them in the preview. Nobody can spot these automatically without a model; the
-  human review step is the control.
+- Names, company names, street addresses, contract terms, device serials, free-form
+  identifiers, and bank-account layouts other than 3-3-6 (e.g. 3-2-6, 2-3-6, 3-4-4) → use the
+  custom-words field or drag-select them in the preview. Nobody can spot these automatically
+  without a model; the human review step is the control.
+- A prose password whose value contains no digit (`password is swordfish`) — the v0.2 prose
+  rule requires a digit so ordinary sentences such as `password is required` / `password is
+  validated` / `password is case-sensitive` are not over-redacted. The `password=` /
+  `password:` key-value form is unaffected.
+- A 15-digit number that is not an Amex-shaped card (e.g. an IMEI-like `351234567890123`) —
+  the 15-digit branch only accepts `34`/`37` prefixes and Luhn.
 
 **Bypass / obfuscation:**
 
 - Keys broken up with spaces (`sk-proj-FAKE KEY PART …`), obfuscated email
   (`alice.demo【at】example【dot】test`), base64-encoded secrets, secrets inside archives/images.
-- A password written in prose (`password is FakePass123`) — `[SECRET_n]` requires `:` or `=` right
-  after the keyword.
-- A raw JWT **without** the word `Bearer` in front (`TOKEN` rule only fires after `Bearer`).
-- Fine-grained GitHub tokens (`github_pat_…`) do not match the `gh[pousr]_` rule.
-- `sk-` strings shorter than 16 characters after the prefix are ignored.
 
 **Format coverage gaps:**
 
-- `+82` **landlines** (`+82-2-000-0000`, `+82-31-…`): the `+82` branch only accepts mobile
-  prefixes (`+82 1x`). Landlines written domestically (`02-…`, `031-…`) are caught.
-- 15-digit Amex PANs in 4-6-5 grouping; any card number that fails Luhn (by design — it
-  avoids most false positives on random 16-digit numbers); RRN-like numbers whose 7th digit is
-  `9` or `0`.
-- IPv4-mapped IPv6 addresses (`::ffff:192.0.2.1`) are **partially** masked: the hex prefix
-  `::ffff:192` becomes `[IPV6_1]`, leaving `.0.2.1` behind.
-- No IPv6 zone IDs, no IPv4-embedded forms other than the case above.
+- Any card number that fails Luhn (by design — it avoids most false positives on random
+  16-digit numbers; includes Luhn-invalid 16-digit and 15-digit Amex-shaped numbers).
+- RRN-like numbers whose 7th digit is `0` (deliberate: v0.2 added `9`, while `0` is kept out
+  to limit collisions with serial-like numbers).
+- No IPv6 zone IDs. IPv4-embedded IPv6 is matched with a dotted quad at the end
+  (`::ffff:192.0.2.1`, `::192.0.2.5`, `64:ff9b::192.0.2.33`); a port appended without
+  brackets (`::ffff:192.0.2.1:8080`) is not a valid standard form — bracketed
+  `[::ffff:192.0.2.1]:8080` and CIDR `/120` work.
+- `+82` landlines are matched without the leading trunk `0` (`+82-2-…`, `+82-31-…`); domestic
+  `02-…`, `031-…` forms are caught by the local branch.
 
 **Documents and files:**
 
@@ -234,9 +239,10 @@ these failure states so they cannot silently change:
   single HTML file, not a hardened product, and comes with no warranty (MIT).
 
 **False positives:** dotted four-part numeric strings (e.g. a library version `1.2.3.4`) are
-treated as IPv4, long digit runs that happen to pass Luhn are treated as cards, and any
-`password=…`-shaped key/value pair is masked. Click the yellow highlight to exclude, or
-untick the family.
+treated as IPv4, long digit runs that happen to pass Luhn are treated as cards, any
+`password=…`-shaped key/value pair is masked, any `###-###-######` dash group is treated as a
+3-3-6 account number, and `password is <token-with-digit>` in prose is masked. Click the
+yellow highlight to exclude, or untick the family.
 
 ### 6. Reproduce it
 
@@ -258,10 +264,10 @@ python3 tests/test_redaction.py          # expect: RESULT: PASS — exit code 0
 ### 7. Repository layout
 
 ```
-index.html              the whole tool (v0.1.2, MIT) — unchanged single-file app
+index.html              the whole tool (v0.2, MIT) — single-file app
 README.md               original Korean README
 README_EN.md            this English README (Drawerrr submission)
-tests/dummy_samples.txt 37 synthetic test cases (detection / benign / limitations)
+tests/dummy_samples.txt 51 synthetic test cases (detection / benign / limitations)
 tests/test_redaction.py stdlib-only runner: static checks + extracted-regex pipeline
 tests/RESULTS.md        exact results of the last run on the shipped index.html
 LICENSE                 MIT License © 2026 hifund-commits

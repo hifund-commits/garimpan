@@ -14,11 +14,11 @@ What this script does
    - the token format, ``****`` simple mode, Luhn bounds and the single-pass
      restore implementation are present.
 2. Extracts the *actual* regex literals that ``buildRules()`` in ``index.html``
-   uses (APIKEY, TOKEN, SECRET, EMAIL, RRN, CARD, BIZNO, PHONE, IP, IPV6) and
-   compiles them with Python's ``re`` (``re.ASCII`` so that ``\\d``/``\\b``/``\\w``
-   follow JavaScript semantics). The tests therefore always run against the
-   patterns that ship in index.html — if the page changes its rules, the
-   extracted patterns change with it.
+   uses (APIKEY, TOKEN x2, SECRET x2, EMAIL, RRN, CARD, BIZNO, ACCOUNT, PHONE,
+   IP, IPV6) and compiles them with Python's ``re`` (``re.ASCII`` so that
+   ``\\d``/``\\b``/``\\w`` follow JavaScript semantics). The tests therefore
+   always run against the patterns that ship in index.html — if the page changes
+   its rules, the extracted patterns change with it.
 3. Mirrors the masking pipeline of ``runMask()`` / ``runRestore()`` / ``getToken()``
    / ``removeValueFromMap()`` (span collection, sort by start then longest-first,
    non-overlapping filter, consistent tokens, excluded values, custom words,
@@ -27,7 +27,9 @@ What this script does
    compares the masked output with the documented expectation.
    Case kinds:
      - ``detect``     : the listed tokens must be produced (round-trip restore
-                        must give back the original text);
+                        must give back the original text); an optional
+                        ``forbid=`` list names fragments that must NOT survive
+                        (catches partial masking such as ``[IPV6_1].0.2.1``);
      - ``benign``     : no token may be produced (false-positive guard);
      - ``limitation`` : documented failure state — the listed token(s) are the
                         honest *partial* result (if any) and ``leak=`` must
@@ -57,8 +59,11 @@ EXPECTED_CSP = (
 )
 
 # Rule order as it appears in buildRules() in index.html.
+# (v0.2: two TOKEN rules — Bearer + bare JWT — and two SECRET rules — key=value
+#  + prose "password is …"; ACCOUNT (3-3-6) added.)
 EXPECTED_RULE_LABELS = [
-    "APIKEY", "TOKEN", "SECRET", "EMAIL", "RRN", "CARD", "BIZNO", "PHONE", "IP", "IPV6",
+    "APIKEY", "TOKEN", "TOKEN", "SECRET", "SECRET",
+    "EMAIL", "RRN", "CARD", "BIZNO", "ACCOUNT", "PHONE", "IP", "IPV6",
 ]
 
 # Rules that carry extra JS-side behaviour in buildRules()/runMask().
@@ -100,8 +105,9 @@ def luhn_check(num_str: str) -> bool:
 
 
 def ipv6_valid(v: str) -> bool:
-    """Mirror of the IPV6 validate callback: '::' present or exactly 8 groups."""
-    return "::" in v or len(v.split(":")) == 8
+    """Mirror of the IPV6 validate callback (v0.2): IPv4-embedded forms (contain '.'),
+    '::' present, or exactly 8 groups."""
+    return "." in v or "::" in v or len(v.split(":")) == 8
 
 
 # --------------------------------------------------------------------------- #
@@ -341,6 +347,10 @@ def static_checks(html: str, script: str):
     check("exclusion removes value from map (removeValueFromMap)", "function removeValueFromMap(raw)" in script)
     check("no external resource tags in HTML (link/iframe/img src)",
           not re.search(r"<(?:link|iframe|img|video|audio|object|embed)\b", html, flags=re.I))
+    check("version label v0.2 in header and footer",
+          "<h1>가림판 (GarimPan) v0.2</h1>" in html
+          and "가림판 (GarimPan) v0.2 · Local Text Redactor" in html)
+    check("account-number opt-in checkbox present (optBank)", 'id="optBank"' in html)
     return results
 
 
@@ -432,6 +442,13 @@ def main() -> int:
             errs.append("benign text was modified")
         if kind in ("detect", "benign") and leak is None and masked == text and expected:
             errs.append("no redaction happened")
+        # v0.2: optional forbid= substrings that must NOT survive a detect case
+        # (catches partial masking such as '::ffff:192.0.2.1' -> '[IPV6_1].0.2.1').
+        forbid = meta.get("forbid")
+        if forbid:
+            for frag in [x.strip() for x in forbid.split(",") if x.strip()]:
+                if frag in masked:
+                    errs.append(f"forbidden leftover {frag!r} still present after masking")
 
         # Restore round-trip
         roundtrip_note = ""
