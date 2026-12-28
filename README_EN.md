@@ -6,18 +6,18 @@
 
 | | |
 |---|---|
-| **Project** | GarimPan (가림판, "cover-up board") — **v0.3.1** Local Text Redactor |
+| **Project** | GarimPan (가림판, "cover-up board") — **v0.3.2** Local Text Redactor |
 | **Author (submission)** | Gopro AI Lab |
-| **Live demo** | <https://hifund-commits.github.io/garimpan/> (GitHub Pages serves this exact `index.html`, 53,994 B) |
+| **Live demo** | <https://hifund-commits.github.io/garimpan/> (GitHub Pages serves this exact `index.html`, 79,153 B) |
 | **Repository** | <https://github.com/hifund-commits/garimpan> |
-| **Single artifact** | [`index.html`](index.html) — **53,994 bytes**, SHA-256 `cc21db360e57edc27522d284d59549884ac4fc260cc2b698ef3637c773a3ea7a`, zero dependencies, zero build step |
-| **Version commit** | `cf56178` on `main` — `feat: GarimPan v0.3.1 - context-aware hyphen-less accounts + order/receipt ID toggle (ORDER)` |
-| **Verification** | **78/78 PASS** — 51 static checks + 27 runtime tests (§4) |
+| **Single artifact** | [`index.html`](index.html) — **79,153 bytes**, SHA-256 `623db271ff391e4f27f8f3a575e9b2faea65e174cfdd522d0ae3ba9c7beaccd8`, zero dependencies, zero build step |
+| **Version commit** | `1d4ca6d` on `main` — `feat: GarimPan v0.3.2 - 9 languages (KO/EN/ES/ZH/JA/AR RTL/FR/PT/VI) + RTL Arabic UI` |
+| **Verification** | **648/648 PASS** — 90 static checks + 44 QuickJS runtime tests + 514 headless Chromium browser checks (§4) |
 | **License** | [MIT](LICENSE) © 2026 hifund-commits |
 | **Challenge** | [Drawerrr — AI data leakage safety challenge](https://www.drawerrr.com/challenge/ai-privacy-and-data-governance/data-leakage-and-privacy-protection) |
 | **Threat family** | OWASP **LLM02:2025 — Sensitive Information Disclosure** |
 
-> **Repository assets.** `assets/garimpan-logo.png` is the 1024×1024 logo. `assets/garimpan-demo-ui.png` is a screenshot of the **earlier v0.2 UI** (uploaded as a Product Hunt asset on 2026-12-28); v0.3.1 uses the D-design screen described in §3, not that layout.
+> **Repository assets.** `assets/garimpan-logo.png` is the 1024×1024 logo. `assets/garimpan-demo-ui.png` is a screenshot of the **earlier v0.2 UI** (uploaded as a Product Hunt asset on 2026-12-28); v0.3.2 uses the D-design + 9-language screen described in §3, not that layout.
 
 ---
 
@@ -25,13 +25,13 @@
 
 | Criterion | Weight | How GarimPan addresses it | Evidence |
 |---|---|---|---|
-| **Safety effectiveness** | 35% | Text is redacted **before** it ever reaches a model, and the page is structurally incapable of sending or storing it: CSP `connect-src 'none'` (with `default-src 'none'`), zero external API / telemetry / `localStorage` / cookies, client-side memory only, **8 toggleable redaction rules** (`KEY`, `EMAIL`, `RRN` with date + gender check, `CARD` with Luhn, `ACCT` hyphenated 8 layouts + context-gated hyphen-less, `PHONE`, `IP`/`IPV6`, `ORDER`), and a **single-pass restore** (no chained replacement) | §1, §2; static checks and runtime tests T01–T27 in §4 |
-| **Testing and robustness** | 25% | **78/78 PASS** — 51 static checks + 27 runtime tests that execute the shipped inline script unchanged in QuickJS with a fake DOM; a realistic failure found in v0.3 field testing (a hyphen-less bank account copy-pasted from a bank app was missed) was fixed in v0.3.1; false-positive guards for plain amounts (`…원`), version `v1.2.3.4`, date `2026-12-29`, and `010` vs `ACCT`/`ORDER` priority; XSS / CSP tests; an honest known-limitations list | §4 (incl. §4.4: what is committed to `tests/` vs run locally), §5 |
-| **Real-world relevance** | 20% | Solves data leakage **before the prompt** — the everyday case of pasting a log, ticket, bank line or order text into an external AI assistant; works offline with no install or account; Korean formats covered (RRN, `+82` numbers, 8 domestic account layouts, `001-A12345678`-style order numbers, Korean bank names, `주문번호`/`접수번호`/`예약번호`/`운송장` keywords); live demo on GitHub Pages | §2, §3, <https://hifund-commits.github.io/garimpan/> |
-| **Reproducibility and reuse** | 15% | One self-contained MIT-licensed HTML file (53,994 B, SHA-256 above), zero build step, zero dependencies; synthetic-only test cases and a stdlib-only runner are in `tests/` — **that suite targets v0.2** (commit `23a06b0`); the v0.3.1 78/78 harness was run locally and is **not** committed yet (§4.4 states exactly what is where); every rule lives in one `buildRules()` function | §4.4, §6 |
-| **Clarity of communication** | 5% | EN + KO docs; an explicit threat boundary (client-side pre-prompt safeguard, **not** a guaranteed "100% de-identification"); an honest limitations section quoting the exact lines that stay unmasked; the repo's real asset files linked with accurate captions | §5, §7 |
+| **Safety effectiveness** | 35% | Text is redacted **before** it ever reaches a model, and the page is structurally incapable of sending or storing it: CSP `connect-src 'none'` (with `default-src 'none'`), zero external API / telemetry / `localStorage` / cookies (session `sessionStorage` holds only the UI language code), client-side memory only, **8 toggleable redaction rules** (`KEY`, `EMAIL`, `RRN` with date + gender check, `CARD` with Luhn, `ACCT` hyphenated 8 layouts + context-gated hyphen-less, `PHONE`, `IP`/`IPV6`, `ORDER`), and a **single-pass restore** (no chained replacement) | §1, §2; 90 static checks, 44 runtime tests and 514 browser checks in §4 |
+| **Testing and robustness** | 25% | **648/648 PASS** — 90 static checks + 44 QuickJS runtime tests that execute the shipped inline script unchanged in QuickJS with a fake DOM + 514 headless Chromium (Playwright) browser checks across 9 languages × desktop/mobile including Arabic RTL layout; v0.3.2 adds 9 UI languages while keeping the redaction engine (15 regex literals) and restore logic byte-identical to v0.3.1; a realistic failure found in v0.3 field testing (a hyphen-less bank account copy-pasted from a bank app was missed) was fixed in v0.3.1; false-positive guards for plain amounts (`…원`), version `v1.2.3.4`, date `2026-12-29`, and `010` vs `ACCT`/`ORDER` priority; XSS / CSP tests; an honest known-limitations list | §4 (incl. §4.4: what is committed to `tests/` vs run locally), §5 |
+| **Real-world relevance** | 20% | Solves data leakage **before the prompt** — the everyday case of pasting a log, ticket, bank line or order text into an external AI assistant; works offline with no install or account; UI in 9 languages (한국어·English·Español·中文(简体)·日本語·العربية (RTL)·Français·Português·Tiếng Việt); Korean formats covered (RRN, `+82` numbers, 8 domestic account layouts, `001-A12345678`-style order numbers, Korean bank names, `주문번호`/`접수번호`/`예약번호`/`운송장` keywords); live demo on GitHub Pages | §2, §3, <https://hifund-commits.github.io/garimpan/> |
+| **Reproducibility and reuse** | 15% | One self-contained MIT-licensed HTML file (79,153 B, SHA-256 above), zero build step, zero dependencies; synthetic-only test cases and a stdlib-only runner are in `tests/` — **that suite targets v0.2** (commit `23a06b0`); the v0.3.2 648/648 harness (90 static + 44 QuickJS + 514 browser) was run locally and is **not** committed yet (§4.4 states exactly what is where); every rule lives in one `buildRules()` function | §4.4, §6 |
+| **Clarity of communication** | 5% | EN + KO docs (app UI in 9 languages); an explicit threat boundary (client-side pre-prompt safeguard, **not** a guaranteed "100% de-identification"); an honest limitations section quoting the exact lines that stay unmasked; the repo's real asset files linked with accurate captions | §5, §7 |
 
-**At a glance:** 1 HTML file · 53,994 B · SHA-256 `cc21db36…a3ea7a` · one inline script · zero external requests · 8 toggles (all ON by default) · 9 token labels (`KEY`, `EMAIL`, `PHONE`, `RRN`, `CARD`, `ACCT`, `ORDER`, `IP`, `IPV6`) · Korean / English UI · 78/78 PASS.
+**At a glance:** 1 HTML file · 79,153 B · SHA-256 `623db271…eaccd8` · one inline script · zero external requests · 8 toggles (all ON by default) · 9 token labels (`KEY`, `EMAIL`, `PHONE`, `RRN`, `CARD`, `ACCT`, `ORDER`, `IP`, `IPV6`) · 9-language UI (Arabic RTL included) · 648/648 PASS.
 
 ---
 
@@ -67,13 +67,13 @@ Threat model: *the user is about to paste private text into a third-party AI cha
 is a **client-side data-loss-prevention step** on that paste: it is a local HTML page that
 never receives the text, never transmits it, and never stores it.
 
-| Property | How it is enforced in `index.html` (v0.3.1) |
+| Property | How it is enforced in `index.html` (v0.3.2) |
 |---|---|
 | **No network egress** | `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none';">` — `connect-src 'none'` blocks `fetch`/XHR/WebSocket/`sendBeacon`/EventSource at the browser level; `default-src 'none'` blocks every other request class. The page has no `<form>`, no `<link>`, no `<img>`, no `<iframe>` and no external `<script>`; the only `url()` in CSS/SVG is the internal gradient `#gpShieldGrad` |
-| **No storage** | No `localStorage`, `sessionStorage`, cookies or IndexedDB. The only state is in-page closure memory: two `Map`s (`valueToToken`, `tokenToValue`), a per-label counter object, and the text currently in the page. All of it dies with the tab |
-| **No network/storage APIs in code** | The inline script contains zero occurrences of `fetch(`, `XMLHttpRequest`, `WebSocket`, `EventSource`, `sendBeacon`, `localStorage`, `sessionStorage`, `indexedDB`, `document.cookie`, `eval(`, `import(`, `innerHTML`, `http://` or `https://` — asserted by the static checks (§4) |
+| **No content storage** | No `localStorage`, cookies or IndexedDB. v0.3.2 writes only the UI language code to `sessionStorage` (key `garimpan.lang`, only when the user presses a language button, guarded by try/catch so it still works if storage throws) — never the text or tokens. The only state is in-page closure memory: two `Map`s (`valueToToken`, `tokenToValue`), a per-label counter object, and the text currently in the page. All of it dies with the tab |
+| **No network/storage APIs in code** | The inline script contains zero occurrences of `fetch(`, `XMLHttpRequest`, `WebSocket`, `EventSource`, `sendBeacon`, `localStorage`, `indexedDB`, `document.cookie`, `eval(`, `import(`, `innerHTML`, `http://` or `https://`. `sessionStorage` appears only in its two guarded calls (`getItem`/`setItem`, both inside try/catch) for the language code — asserted by the static checks (§4) |
 | **Text-only rendering** | The masked result and the restored output are built with `createTextNode` / `textContent` only (no `innerHTML`), so HTML or script injected in the input stays literal text (runtime tests T12, T13) |
-| **No external resources** | One inline `<style>` and one inline `<script>`. No CDN, web font, library, image, ad or analytics tag. The artifact is one 53,994-byte HTML file plus an empty `.nojekyll` for GitHub Pages |
+| **No external resources** | One inline `<style>` and one inline `<script>`. No CDN, web font, library, image, ad or analytics tag. The artifact is one 79,153-byte HTML file plus an empty `.nojekyll` for GitHub Pages |
 | **Local clipboard only** | Copy uses a hidden `<textarea>` + `document.execCommand("copy")` first (works in in-app webviews), then `navigator.clipboard.writeText` as a fallback. Both are local browser APIs. A blocked copy shows an error message instead of failing silently |
 | **Restore stays local** | The restore modal replaces tokens with **one** `text.replace()` over a single alternation regex (keys sorted longest-first); the restored text is shown only in that modal and is not sent anywhere. Closing the modal clears the restore input box |
 | **Mapping lifecycle** | The token map is rebuilt from the text currently in the input box on every change and is never persisted; clearing the input or closing the tab loses it |
@@ -88,11 +88,11 @@ the user still glances at the result before copying (see §5, "Honest limitation
 
 ---
 
-### 2. What it detects and redacts — exact behaviour of v0.3.1 (read from the shipped code)
+### 2. What it detects and redacts — exact behaviour of v0.3.2 (read from the shipped code)
 
 The 8 items in the settings dropdown are each a toggle (all **on** by default). Unticking one
 removes its rules and the result recomputes immediately. The table below is what
-`buildRules()` emits in [`index.html`](index.html) (v0.3.1, 15 regex literals).
+`buildRules()` emits in [`index.html`](index.html) (v0.3.2, 15 regex literals — byte-identical to v0.3.1).
 
 | Settings item (KO / EN) | Token label(s) | Detects | Validation / guard |
 |---|---|---|---|
@@ -105,7 +105,7 @@ removes its rules and the result recomputes immediately. The table below is what
 | **계좌번호** / Bank account | `[ACCT_n]` | **(1)** 8 hyphenated layouts: `3-4-7`, `4-3-6`, `6-2-6`, `3-6-3`, `3-2-7`, `3-2-6`, `4-2-6`, `3-3-6`; **(2)** **hyphen-less 10–14 digits** only when preceded on the same line by a bank name or account keyword — 하나은행/하나, 신한은행/신한, KB국민은행/KB국민/국민은행/국민, 우리은행/우리, NH농협/농협은행/농협/NH, IBK기업은행/IBK기업/기업은행/IBK/기업, 카카오뱅크, 토스뱅크, 케이뱅크, SC제일은행/SC제일, 씨티은행/씨티, 대구, 부산, 경남, 광주, 전북, 제주, 수협, 새마을금고/새마을, 신협, 우체국, 산업은행/산업, KDB, 계좌번호/계좌/입금/송금/이체/예금주, `account` / `account no.` / `account number` / `account#` / `acct` | the context word is **kept** and only the digits become a token (`신한은행 [ACCT_1]`, `계좌번호: [ACCT_1]`); repeated bank names on one line allowed (`하나은행 하나은행 12345678901234`); digit run must **not** be followed by `원` (`총 매출 1234567890 원`, `우리 1000000000원` untouched); 9 digits or 15+ digits stay untouched |
 | **주문·접수번호** / Order / Receipt IDs | `[ORDER_n]` | **(1)** `\d{3}-[A-Za-z]\d{7,10}` e.g. `001-A12345678`; **(2)** keyword-led codes: 주문번호, 접수번호, 예약번호, 운송장번호, 송장번호, 운송장, `order` / `order no.` / `order number` / `order #` / `order id` (plus optional 은/는/가/를) followed by an `[A-Za-z0-9-]{6,}` code that contains a digit and starts/ends alphanumeric | evaluated **after** PHONE/RRN/CARD/KEY/EMAIL, so `예약번호 010-1234-5678` → `예약번호 [PHONE_1]`; versions, dates and dev codes stay untouched (`v1.2.3.4`, `2026-12-29`, `err-001`, `v0.3.1`, `build 20261229`) |
 
-The four regex literals added or changed in v0.3.1 (verbatim from `index.html`; the long bank
+The four regex literals added or changed in v0.3.1 (verbatim from `index.html` and unchanged, byte for byte, in v0.3.2; the long bank
 list in the second line is abbreviated here as `…`, the full list is in the file):
 
 ```js
@@ -144,16 +144,24 @@ Closing the modal clears the restore input.
 
 ---
 
-### 3. The interface (v0.3.1 — D design) and workflow
+### 3. The interface (v0.3.2 — D design + 9 languages) and workflow
 
 A deliberately small screen with two core actions, a collapsing settings panel and a large
 copy button:
 
 - **Header** — shield logo, "가림판", a green "100% 로컬 · 업로드 0" pill, and the **설정**
   (Settings) button that opens a dropdown panel.
-- **Settings dropdown** — language segment (한국어 / English) and the **8 toggles** (IP 주소,
+- **Settings dropdown** — a **3×3 grid of 9 language buttons** (한국어, English, Español,
+  中文(简体), 日本語, العربية, Français, Português, Tiếng Việt) and the **8 toggles** (IP 주소,
   이메일, 전화번호, API 키, 주민번호, 카드번호, 계좌번호, 주문·접수번호), each with its token
-  pill (`[IP_1]`, …, `[ORDER_1]`). Toggling recalculates the result instantly.
+  pill (`[IP_1]`, …, `[ORDER_1]`). Toggling recalculates the result instantly. Choosing a language
+  switches every label, `<html lang>` and `dir` at once (only Arabic becomes `rtl`) and remembers
+  the choice as `garimpan.lang` in `sessionStorage`; the redaction engine and tokens stay the
+  same across languages. On first visit the language is detected from `navigator.language`
+  (unknown → Korean) and that auto-detection is not stored.
+- **Arabic RTL** — choosing العربية sets `dir="rtl"`: the settings panel anchors to the left,
+  letter-spacing is dropped so Arabic letters stay joined, and token pills use
+  `unicode-bidi: isolate` so `[IP_1]` keeps its order.
 - **Step ① 「텍스트 붙여넣기」** — one large paste box; a "전체 지우기" (Clear all) button
   appears only while there is text and wipes input, result, badge, copy state and the map.
 - **Badge** — "N개 항목 자동 가림 ↓" above the result (hidden while the box is empty).
@@ -177,7 +185,7 @@ copy button:
 double-click `index.html`) → paste text → look at the masked result → press the copy button
 → paste into the AI → paste the AI's reply into "원문 복원" → copy the restored text.
 
-**What v0.3.1 does not include** (features the earlier v0.2 build at commit `23a06b0` had,
+**What v0.3.2 does not include** (features the earlier v0.2 build at commit `23a06b0` had,
 or that are not built yet — stated plainly so nobody expects them):
 
 - no file picker or drag-and-drop (paste is the only input; no PDF/DOCX/XLSX/PPTX/HWPX/image
@@ -193,28 +201,35 @@ The v0.2 artifact is still in git history if any of those is needed.
 
 ### 4. Testing and robustness (25%)
 
-#### 4.1 Result on the shipped `index.html` (v0.3.1, SHA-256 `cc21db36…a3ea7a`)
+#### 4.1 Result on the shipped `index.html` (v0.3.2, SHA-256 `623db271…eaccd8`)
 
-**78 / 78 PASS** — 51 static checks + 27 runtime tests, re-run on 2026-12-29 against the exact
-bytes that are on `main` (`cf56178`) and on GitHub Pages.
+**648 / 648 PASS** — 90 static checks + 44 QuickJS runtime tests + 514 headless Chromium
+(Playwright) browser checks, run on 2026-12-29 against the exact bytes that are on `main`
+(`1d4ca6d`) and on GitHub Pages.
 
 | Layer | Count | What it covers |
 |---|---|---|
-| **Static checks** on the HTML text | 51 | artifact exists, size 53,994 B and SHA-256; CSP meta tag matches the documented policy exactly and appears once; one inline `<script>`, no external script; zero network/storage APIs (`http`, `src`, `<link`, `fetch`, storage, cookie, `eval` …) — 0 hits; the only CSS/SVG `url()` is the internal gradient; rendering is `textContent`/`createTextNode` only (no `innerHTML`); version label `v0.3.1` in footer, description and `I18N`, no bare `v0.3`; the 54 HTML ids are unique and every id referenced by the script exists; elements and styles exist (`#clearBtn`, `#restoreModal`, `#restoreInput`, `#restoreOutput`, `#restoreCopyBtn`, `#restoreLink`, `#optCard`, `#optAcct`, `#optOrder`, `#catOrderLabel`, `.tok-card`, `.tok-acct`, `.tok-order`, `.clear-btn`, `.modal-backdrop`, `.restore-out`); `optOrder` is checked by default; mobile bottom bar is fixed/sticky with `safe-area-inset-bottom`, copy button 100 % width, clear button 44 px; settings panel scrolls for 8 items; RRN regex + `validRrn`; KEY query regex excludes `&`; CARD regex + `luhnCheck`; the 8-format ACCT regex and the context hyphen-less ACCT regex (`groupReplace`); the two ORDER regexes; `tokenClass("ORDER") → tok-order`; the `optOrder` change listener; ko/en `I18N` labels; 15 regex literals = 11 inherited from v0.3 + 4 intentionally changed/new; fake sample contains card, account and order number (ko and en); placeholder text mentions order/receipt IDs; no real account/order number appears (synthetic values only) |
-| **Runtime tests** in QuickJS with a fake DOM | 27 | **T01** initial state; **T02** fake sample → 7 items incl. card, account, order; **T03** Clear all resets everything; **T04** card Luhn (valid masked, Luhn-invalid untouched, space/hyphen/Amex/no-space forms); **T05** account 3-3-6 + toggle; **T06** RRN validity (month/day/gender; timestamps, order numbers, out-of-range untouched); **T07** IP boundaries (`v1.2.3.4`, `V1.2.3.4`, `.1.2.3.4` untouched; real IPv4/IPv6 masked); **T08** API-key boundary (`&` stops the value); **T09** settings dropdown: 8 toggles, all off → original text, open/close behaviour; **T10** restore modal: open, live restore, single pass, copy, close via Esc/backdrop/button; **T11** restore is single-pass (no chained replacement); **T12** restore input change resets copy state, XSS characters stay text; **T13** XSS — masked result rendered through text nodes; **T14** ko/en switch translates the new item, buttons and modal; **T15–T16** copy via `execCommand` success path (Pickle webview) and failure message; **T17** benign sentence → 0 items (date, filename, price, version); **T18** inherited v0.3 regexes (IPv6, JWT, Bearer, `api_key=`); **T19** live input, duplicate value → same token, distinct count, empty → initial state; **T20–T22** clipboard fallback paths (`execCommand` blocked → `navigator.clipboard`; both refused → error; restore-result copy); **T23** hyphen-less account in bank/keyword context (14 hit cases, 10 guard cases, toggle off/on); **T24** the 8 hyphenated account layouts + phone/business/date precedence; **T25** ORDER pattern, keyword cases, toggle ON/OFF, `[ORDER_1]` pill, phone wins over order; **T26** mask → restore round trip with 13 tokens (`IP_1`, `EMAIL_1`, `PHONE_1`, `KEY_1`, `RRN_1`, `CARD_1`, `ACCT_1`–`ACCT_4`, `ORDER_1`–`ORDER_3`) → 100 % identical to the original; **T27** sample with ORDER off → 6 items, on → 7 items |
+| **Static checks** on the HTML text | 90 | artifact exists, size 79,153 B and SHA-256; CSP meta tag matches the documented policy exactly, appears once and keeps `connect-src 'none'`; one inline `<script>`, no external script; zero network/storage APIs (`http`, `src`, `<link`, `fetch`, `localStorage`, `cookie`, `eval` …); `sessionStorage` only in two guarded calls (`getItem`/`setItem`, both try/catch), written only when the user presses a language button, single key `garimpan.lang`, language code only; the only CSS/SVG `url()` is the internal gradient `#gpShieldGrad`; rendering is `textContent`/`createTextNode` only (no `innerHTML`); version label `v0.3.2` in footer and `I18N`, no `v0.3.1`, no bare `v0.3`; `<title>` stays `가림판 (GarimPan)`; the 63 HTML ids are unique and every id referenced by the script exists; 9 language buttons (`#langKo`…`#langVi`), `#langGroup`, initial `aria-pressed` true only for ko, 3-column grid, single-line labels; `<html lang="ko" dir="ltr">`; RTL CSS (`html[dir="rtl"]` letter-spacing 0, settings panel `left: 0` / `right: auto`, token pills `unicode-bidi: isolate`, `padding-inline`); Arabic font fallbacks (Noto Sans Arabic, Geeza Pro, Tahoma); `setLang` sets lang and dir (rtl only for ar), `detectLang()` = stored → `navigator.language` → ko; elements and styles exist (`#clearBtn`, `#restoreModal`, `#restoreInput`, `#restoreOutput`, `#restoreCopyBtn`, `#restoreLink`, `#optCard`, `#optAcct`, `#optOrder`, `#catOrderLabel`, `#langGroup`, `#verChip`, `.tok-card`, `.tok-acct`, `.tok-order`, `.clear-btn`, `.modal-backdrop`, `.restore-out`, `.ver-chip`); mobile bottom bar fixed/sticky with `safe-area-inset-bottom`, copy button 100 % width, clear button 44 px, settings panel scrolls; 15 regex literals, the masking engine (`luhnCheck`, `validRrn`, `buildRules`, `collectSpans`), restore logic (`escapeRegExp`, `renderRestore`) and token rendering (`getToken`, `render`, `writeClipboard`) are **byte-identical to v0.3.1**; `I18N` in 9 languages (ko,en,es,zh,ja,ar,fr,pt,vi) has an identical key set (43 keys), no empty/undefined values, zero Korean left in the other 8 languages, all 9 docTitle/footMeta carry v0.3.2, `count`/`restoreCount` return in all 9, `footHonest` carries the regex-limits wording in all 9, no over-claim wording, fake sample has 7 fake values in all 9 languages, placeholder names 8 items in all 9, 10 key strings differ across the 9 translations; no real sensitive values (synthetic only) |
+| **Runtime tests** in QuickJS with a fake DOM | 44 | the v0.3.1 regression suite **T01–T27** (initial state, fake sample 7 items, Clear all, card Luhn, account 3-3-6, RRN validation, IP boundaries, API-key `&` boundary, settings 8 toggles, restore modal, single-pass restore, XSS text nodes, ko/en switch, three copy paths `execCommand` → `navigator.clipboard` → error, benign sentence 0 items, inherited v0.3 regexes, live input/token consistency, context account T23, 8 hyphenated layouts T24, ORDER T25, 13-token round trip T26, ORDER-off 6 items T27) + **T28** 9 language buttons state and `#verChip` v0.3.2 + **T29 ×8** en, es, zh, ja, ar (RTL), fr, pt, vi each: switch → UI → sample 7 tokens masked → restore round trip 100 % + **T37** switching languages leaves the engine and tokens unchanged + **T38** no error through all 9 languages, ko return restores initial wording + 6 session checks (load stored `vi`; ar/ja click sets lang/dir; single key `garimpan.lang`; `navigator.language` detection ×8 pt-BR→pt, ar-EG→ar/rtl, zh-TW→zh, ja→ja, es-419→es, fr-CA→fr, vi-VN→vi, de-DE→ko; bad stored value ignored; page still works when `sessionStorage` throws; auto-detection is not stored; default is not stored as a choice) |
+| **Browser tests** in headless Chromium (Playwright) | 514 | 9 languages × desktop 1280×900 and mobile 390×844 real click flows: `lang`/`dir` (ar = rtl), title and `#verChip` v0.3.2, sample 7 tokens masked and restore round trip 100 %, zero horizontal overflow, panel inside viewport, 3×3 language buttons unclipped, RTL anchor / brand side / letter-spacing, zero console errors, zero external requests (only the document itself), `sessionStorage` holds only `{garimpan.lang}`, language kept after reload, first-load locale detection (ko/en/ar/pt), ja copy feedback and reset, ar toggle OFF count(6) and Clear all |
 
-Environment: Python standard library + QuickJS; the harness executes the **real inline
-`<script>` of `index.html` unchanged** inside a miniature fake DOM built from the 54 element
-ids in the HTML (value/checked/textContent, small classList/attribute/event-dispatch and
-timer stubs). No network.
+Environment: Python standard library + QuickJS + Playwright (headless Chromium). The QuickJS
+harness executes the **real inline `<script>` of `index.html` unchanged** inside a miniature
+fake DOM built from the 63 element ids in the HTML (value/checked/textContent, small
+classList/attribute/event-dispatch and timer stubs). The browser harness opens the real page
+in Chromium for each of the 9 languages and measures clicks, layout and RTL. Neither harness
+uses the network.
 
-*Real browser.* The live GitHub Pages page at commit `cf56178` was also loaded in a
-headless browser: page title `가림판 (GarimPan) v0.3.1`; the fake sample showed 7 items with
-`[ORDER_1]`; the settings panel showed 8 toggles; an account/order test sentence produced
-`[ACCT_1]`–`[ACCT_4]`, `[PHONE_1]`, `[ORDER_1]`, `[ORDER_2]` while amount and version stayed
-raw; the restore modal (7 mapping entries) restored every token; and
-`performance.getEntriesByType('resource')` returned 0 entries. The four screenshots from
-that check were kept outside the repository (workspace `attachments/2026-12-29/`).
+*Real browser.* The file at commit `1d4ca6d` was opened in headless Chromium (Playwright) and
+passed 514/514 checks: with Arabic `dir=rtl` the settings panel anchors to the left, the brand
+sits to the right and the `[IP_1]` token order is preserved; all 9 languages show zero
+horizontal overflow on desktop and mobile, zero console errors and zero external requests.
+The 29 preview screenshots are kept outside the repository
+(`downloads/garimpan-v032-previews/`) — `garimpan-v032-{ko,en,es,zh,ja,ar,fr,pt,vi}-{desktop,mobile}.png`
+(18), settings panels `…-{ko,en,ar,vi}-{desktop,mobile}-settings.png` (8), plus
+`ar-mobile-restore`, `vi-desktop-restore` and `ar-firstload-mobile`. The sandbox Chromium
+lacks Noto Sans Arabic, so the Arabic in those screenshots was drawn with the FreeSerif
+fallback; real devices use the system Arabic font.
 
 #### 4.2 A realistic failure found in field testing — and fixed in v0.3.1
 
@@ -256,7 +271,7 @@ T23–T27:
 | `4242 4242 4242 4241` (Luhn fail) | unchanged | Luhn check |
 | `010-1234-5678`, `031-123-4567`, `02-1234-5678`, `전화 010-1234-5678` | `[PHONE_1]` | phone layouts never taken by ACCT |
 | `예약번호 010-1234-5678` | `예약번호 [PHONE_1]` | PHONE is evaluated before ORDER, so phone wins |
-| `사업자 123-45-67890` | unchanged | no business-number rule in v0.3.1 |
+| `사업자 123-45-67890` | unchanged | no business-number rule in v0.3.2 |
 | `?token=abc&next=123` | unchanged | value shorter than 6 chars |
 | `https://example.test/cb?token=abc123def456&next=123` | `…?token=[KEY_1]&next=123` | `&` ends the value |
 | `오늘 날짜는 2026-12-28이고, 파일은 report_v2.txt, 가격은 12,000원입니다. 버전 1.0.3 배포 완료.` | 0 items | date, filename, price, version |
@@ -269,18 +284,20 @@ meta tag, the single inline script, and zero network/storage API hits.
 
 | Where | What exists | Status / result |
 |---|---|---|
-| **Committed** (`main` `cf56178`) | `index.html` — the v0.3.1 artifact | 53,994 B · SHA-256 `cc21db360e57edc27522d284d59549884ac4fc260cc2b698ef3637c773a3ea7a`; GitHub Pages serves the identical bytes |
-| **Committed** (`tests/`) | `dummy_samples.txt` — **51 synthetic cases** (33 detection, 10 benign false-positive guards, 8 documented limitation cases); `test_redaction.py` — stdlib-only runner; `RESULTS.md` — the exact output of its run | This is the **v0.2 suite**, written for the `index.html` at commit **`23a06b0`** (27,400 B, SHA-256 `f129250f…66e8`), where it passed: 51/51 sample cases + 13 static checks + 4 restore-robustness checks, 0/10 false positives. It extracts the regexes from `buildRules()` and asserts v0.2 labels and UI (`[APIKEY_n]`, `[SECRET_n]`, `[TOKEN_n]`, `[BIZNO_n]`, `[CUSTOM_n]`, `****` mode, `beforeunload`, click-to-exclude). **Run against the v0.3.1 `index.html` it fails by design** (v0.3 renamed the labels to `[KEY_n]` and dropped those UI features). It is an honest record of the v0.2 red-team pass, not a v0.3.1 test — see §6 for how to run it against the artifact it was written for |
-| **Local only — not in this repository** | the v0.3.1 verification harness `runtime_test_v031.py` (Python stdlib + QuickJS, 1,038 lines) and its output `RESULTS-v031.txt` | **78/78 PASS** (51 static + 27 runtime), re-run 2026-12-29 against the same bytes as `index.html` |
+| **Committed** (`main` `1d4ca6d`) | `index.html` — the v0.3.2 artifact | 79,153 B · SHA-256 `623db271ff391e4f27f8f3a575e9b2faea65e174cfdd522d0ae3ba9c7beaccd8`; GitHub Pages serves the identical bytes |
+| **Committed** (`tests/`) | `dummy_samples.txt` — **51 synthetic cases** (33 detection, 10 benign false-positive guards, 8 documented limitation cases); `test_redaction.py` — stdlib-only runner; `RESULTS.md` — the exact output of its run | This is the **v0.2 suite**, written for the `index.html` at commit **`23a06b0`** (27,400 B, SHA-256 `f129250f…66e8`), where it passed: 51/51 sample cases + 13 static checks + 4 restore-robustness checks, 0/10 false positives. It extracts the regexes from `buildRules()` and asserts v0.2 labels and UI (`[APIKEY_n]`, `[SECRET_n]`, `[TOKEN_n]`, `[BIZNO_n]`, `[CUSTOM_n]`, `****` mode, `beforeunload`, click-to-exclude). **Run against the v0.3.2 `index.html` it fails by design** (v0.3 renamed the labels to `[KEY_n]` and dropped those UI features). It is an honest record of the v0.2 red-team pass, not a v0.3.2 test — see §6 for how to run it against the artifact it was written for |
+| **Local only — not in this repository** | the v0.3.2 verification harness `runtime_test_v032.py` (Python stdlib + QuickJS, 728 lines) and `browser_check_v032.py` (Playwright headless Chromium, 415 lines), with outputs `RESULTS-v032.txt` and `BROWSER-RESULTS-v032.txt` | **648/648 PASS** (90 static + 44 runtime + 514 browser), run 2026-12-29 against the same bytes as `index.html` |
 | **Not done** | public benchmark suites `eval-harness-core` / `eval-data-leakage` | **Not run.** No result is claimed for them |
-| **Checked in a real browser** (2026-12-29) | live GitHub Pages page, commit `cf56178` | title v0.3.1; sample 7 items incl. `[ORDER_1]`; settings 8 toggles; account/order sentence → `[ACCT_1]`–`[ACCT_4]`, `[PHONE_1]`, `[ORDER_1]`, `[ORDER_2]`, amount/version raw; restore round trip of 7 mapping entries; `performance.getEntriesByType('resource')` → 0 entries |
+| **Checked in a real browser** (2026-12-29) | `index.html` (commit `1d4ca6d`) and the live GitHub Pages page | headless Chromium 514/514: 9 languages × desktop/mobile, Arabic RTL (`lang=ar`, `dir=rtl`, panel anchored left, token order preserved), sample 7 tokens masked and restore round trip, zero horizontal overflow, zero console errors, zero external requests (`performance.getEntriesByType('resource')` → 0 entries), `sessionStorage` only `garimpan.lang`, kept after reload |
 
 **Honest scope of the harness:** QuickJS is an ECMAScript engine, not a browser. The fake
 DOM covers element ids, `value`/`checked`/`textContent`, a minimal `classList` / attribute /
-event dispatch and timer stubs — not layout or rendering. Visual layout, real clipboard
-permission prompts and mobile behaviour were checked separately in the real-browser check
-above, and the mobile rules (fixed bottom bar, safe-area padding, 44 px clear button) are
-asserted statically from the CSS.
+event dispatch and timer stubs — not layout or rendering. For v0.3.2 a Playwright headless
+Chromium harness therefore opened the page in all 9 languages and measured layout, RTL and
+click flows in 514 separate checks (the browser layer above). Arabic glyphs in the
+screenshots were drawn with a sandbox fallback font, and the 8 non-Korean translations
+**have not been reviewed by native speakers**. The mobile rules (fixed bottom bar, safe-area
+padding, 44 px clear button) are also asserted statically from the CSS.
 
 ---
 
@@ -293,12 +310,12 @@ anonymity and not a complete DLP system. It is a pre-prompt safeguard: the bound
 **Not detected (no pattern exists):**
 
 - Names, company names, street addresses, contract terms, device serials, free-form
-  identifiers — v0.3.1 has **no custom-words field and no click/drag exclusion**: the user
+  identifiers — v0.3.2 has **no custom-words field and no click/drag exclusion**: the user
   edits the text in the box before copying, or does not paste that part. Nobody can spot
   these with regexes; the human review step is the control.
 - A hyphen-less bank account **without** a bank name or account keyword before it on the
   same line (e.g. a bare `12345678901234`), or one with 9 digits or 15+ digits.
-- Business registration numbers (`123-45-67890`) — no built-in rule in v0.3.1.
+- Business registration numbers (`123-45-67890`) — no built-in rule in v0.3.2.
 - A card number that fails Luhn (by design), including Luhn-invalid 16-digit and 15-digit
   Amex-shaped numbers; a non-Amex 15-digit number (e.g. an IMEI-like `351234567890123`).
 - RRN-like numbers whose 7th digit is `0` or `9`, or whose month/day is out of range
@@ -315,7 +332,7 @@ anonymity and not a complete DLP system. It is a pre-prompt safeguard: the bound
 - `+82` landlines are matched without the leading trunk `0` (`+82-2-…`, `+82-31-…`);
   domestic `02-…`, `031-…` forms are caught by the local branch.
 - **No files:** no file input, no PDF / DOCX / XLSX / PPTX / HWPX / image / scan parsing, no
-  OCR. Only text in the paste box is processed. (v0.2 had a text-file picker; v0.3.1 does not.)
+  OCR. Only text in the paste box is processed. (v0.2 had a text-file picker; v0.3.2 does not.)
 
 **False positives (click nothing — edit the text, or untick the toggle):**
 
@@ -341,6 +358,11 @@ anonymity and not a complete DLP system. It is a pre-prompt safeguard: the bound
   to restore. The map is never written to disk.
 - It requires RegExp lookbehind support (current Chrome/Edge/Firefox, Safari 16.4+). It is a
   single HTML file, not a hardened product, and comes with no warranty (MIT).
+- **What is stored:** only `garimpan.lang` (the UI language code) in session `sessionStorage`.
+  Text, tokens and the mapping table are still never stored anywhere.
+- **Translations:** the 9-language UI strings were written during development and have not
+  been reviewed by native speakers (Arabic plural rules are handled). Cross-review in each
+  language is needed before wider publication.
 
 ---
 
@@ -351,8 +373,8 @@ git clone https://github.com/hifund-commits/garimpan.git
 cd garimpan
 
 # 1) verify the artifact is the one this README describes
-wc -c index.html                 # 53994
-sha256sum index.html             # cc21db360e57edc27522d284d59549884ac4fc260cc2b698ef3637c773a3ea7a
+wc -c index.html                 # 79153
+sha256sum index.html             # 623db271ff391e4f27f8f3a575e9b2faea65e174cfdd522d0ae3ba9c7beaccd8
 
 # 2) verify the live demo serves the same bytes
 curl -sL https://hifund-commits.github.io/garimpan/ | sha256sum   # same SHA-256
@@ -368,13 +390,16 @@ cd ../garimpan-v02 && python3 tests/test_redaction.py
   `http://localhost:8000/`.
 - **Manual safety check:** DevTools → Network → paste text → zero requests; or run
   `performance.getEntriesByType('resource').length` in the console → `0`.
-- **Re-run the v0.3.1 verification:** take the workspace copy of `runtime_test_v031.py`
-  (not committed — §4.4), `pip install quickjs`, then `python3 runtime_test_v031.py` →
-  `TOTAL 78/78 PASS`. It reads the workspace copy of the same bytes
-  (`downloads/garimpan-v0.3.1.html`, SHA-256 identical to `index.html`).
+- **Re-run the v0.3.2 verification:** take the workspace copy of `runtime_test_v032.py`
+  (not committed — §4.4), `pip install quickjs`, then `python3 runtime_test_v032.py` →
+  `TOTAL 134/134 PASS` (90 static + 44 runtime). The headless Chromium harness
+  `browser_check_v032.py` needs Playwright and Chromium → `BROWSER TOTAL 514/514 PASS`. Both
+  read the workspace copy of the same bytes (`downloads/garimpan-v0.3.2.html`, SHA-256
+  identical to `index.html`).
 - **Fork and adapt:** everything is one inline `<script>`: `buildRules()` holds the 15 regex
   literals with `label` / `re` / optional `groupReplace` / optional `validate`, `I18N` holds
-  every user-facing string (ko/en), `tokenClass()` maps labels to pill colours. There is no
+  every user-facing string (9 languages: ko, en, es, zh, ja, ar, fr, pt, vi), `tokenClass()`
+  maps labels to pill colours. There is no
   build step, no package manager and no dependencies. Copy, modify and redistribute under
   the MIT licence with attribution.
 - **Not run:** the public benchmark suites `eval-harness-core` / `eval-data-leakage` — no
@@ -385,7 +410,7 @@ cd ../garimpan-v02 && python3 tests/test_redaction.py
 ### 7. Repository layout
 
 ```
-index.html                 the whole tool — v0.3.1 (53,994 B, SHA-256 cc21db36…a3ea7a, MIT), single-file app
+index.html                 the whole tool — v0.3.2 (79,153 B, SHA-256 623db271…eaccd8, MIT), single-file app
 README.md                  Korean README (same content as this file)
 README_EN.md               this English README (Drawerrr submission)
 assets/garimpan-logo.png   1024×1024 logo (Product Hunt asset)
@@ -407,6 +432,7 @@ LICENSE                    MIT License © 2026 hifund-commits
 | **v0.2** | `23a06b0` | Red-team patch: fixed 9 of 13 documented misses (IPv4-mapped IPv6 full mask, GitHub fine-grained PAT, `+82` landlines, Amex 15-digit, prose password with digit, bare JWT, short `sk-` keys, RRN 7th digit 9, 3-3-6 account checkbox), 4 kept as honest limitations; 51/51 synthetic cases, 0/10 false positives. UI: file picker, custom words, click-to-exclude, `****` mode, `.txt` download, `beforeunload`. |
 | **v0.3** | `48aaa9b`, `17408ed` | **D-design UI** (pastel, two core actions, collapsing settings panel, large copy button, Korean/English switch); 8 toggles (RRN month/day/gender validation, IP `v1.2.3.4` boundary, API-key `&` boundary), `execCommand` copy first for in-app webviews; 62/62 PASS |
 | **v0.3.1** | `cf56178` | Context-aware **hyphen-less bank account** detection (bank name / account keyword, repeated bank name allowed, `…원` amount guard) + **8 hyphenated account layouts**; new **`ORDER` toggle** (주문·접수번호: `001-A12345678` and keyword-led order/receipt/tracking codes); round-trip restore 100 % on 13 tokens; **78/78 PASS** (51 static + 27 runtime); 53,994 B, SHA-256 `cc21db36…a3ea7a` |
+| **v0.3.2** | `1d4ca6d` | UI expanded from 2 languages (KO/EN) to **9 languages** (한국어·English·Español·中文(简体)·日本語·العربية·Français·Português·Tiếng Việt); 3×3 grid of 9 language buttons; **Arabic RTL** (`dir="rtl"`, mirrored settings panel, letter-spacing 0, token pills `unicode-bidi: isolate`); `navigator.language` auto-detection and `sessionStorage` (`garimpan.lang`) storing only the language code; redaction engine and its 15 regex literals byte-identical to v0.3.1; **648/648 PASS** (90 static + 44 QuickJS + 514 headless Chromium); 79,153 B, SHA-256 `623db271…eaccd8` |
 
 ---
 
