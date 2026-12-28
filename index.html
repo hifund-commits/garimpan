@@ -938,7 +938,7 @@
   }
 
   /* ------------------------------------------------------------------ *
-   * 4) 클립보드 복사 (navigator.clipboard + execCommand 폴백)
+   * 4) 클립보드 복사 (execCommand 우선 → navigator.clipboard 폴백)
    * ------------------------------------------------------------------ */
   function execCopyText(value) {
     if (typeof document.execCommand !== "function") return false;
@@ -963,20 +963,23 @@
     return ok;
   }
 
+  // Pickle 앱 화면(iPhone/Android)에서도 확실히 동작하도록: 먼저 선택 영역 + execCommand 로 시도하고,
+  // 막히면 navigator.clipboard 로 시도한다.
   function writeClipboard(value, done) {
+    if (execCopyText(value)) { done(true); return; }
     let usedAsync = false;
     try {
       if (typeof navigator !== "undefined" && navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
         usedAsync = true;
         navigator.clipboard.writeText(value).then(
           () => done(true),
-          () => done(execCopyText(value))
+          () => done(false)
         );
       }
     } catch (e) {
       usedAsync = false;
     }
-    if (!usedAsync) done(execCopyText(value));
+    if (!usedAsync) done(false);
   }
 
   function finishCopy(ok) {
