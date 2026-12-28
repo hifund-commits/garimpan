@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="ko" data-wide>
+<html lang="ko" dir="ltr" data-wide>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none';">
 <meta name="color-scheme" content="light">
-<meta name="description" content="가림판(GarimPan) v0.3.1 — 로컬 비식별 도구 (외부 전송 0건)">
+<meta name="description" content="가림판(GarimPan) v0.3.2 — 로컬 텍스트 비식별 도구 (외부 전송 0건 · 9개 언어)">
 <title>가림판 (GarimPan)</title>
 <style>
   :root {
@@ -23,7 +23,7 @@
     --ok-ink: #1f7a45;
     --shadow-card: 0 1px 2px rgba(90, 60, 40, 0.04), 0 14px 34px rgba(196, 146, 116, 0.13);
     --shadow-pop: 0 18px 44px rgba(90, 60, 40, 0.16), 0 2px 6px rgba(90, 60, 40, 0.06);
-    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", Roboto, "Helvetica Neue", Arial, "Noto Sans Arabic", "Geeza Pro", Tahoma, sans-serif;
     --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
   }
 
@@ -69,9 +69,15 @@
   .brand { display: inline-flex; align-items: center; gap: 9px; }
   .shield { width: 30px; height: 30px; display: block; flex: none; filter: drop-shadow(0 3px 6px rgba(255, 146, 146, 0.30)); }
   .brand-name { margin: 0; font-size: 21px; font-weight: 800; letter-spacing: -0.02em; line-height: 1; color: var(--ink); }
+  .ver-chip {
+    display: inline-flex; align-items: center; padding: 3px 8px; border-radius: 999px;
+    background: linear-gradient(135deg, #ffe2ea 0%, #ffd9c8 48%, #fff0b6 100%);
+    border: 1px solid rgba(214, 150, 110, 0.28); color: #6b4a26;
+    font-size: 11px; font-weight: 700; letter-spacing: 0.01em; line-height: 1.2; white-space: nowrap;
+  }
   .local-pill {
     display: inline-flex; align-items: center; gap: 6px;
-    padding: 5px 12px 5px 9px; border-radius: 999px;
+    padding-block: 5px; padding-inline: 9px 12px; border-radius: 999px;
     background: var(--ok-bg); color: var(--ok-ink); border: 1px solid var(--ok-line);
     font-size: 12.5px; font-weight: 600; letter-spacing: -0.005em; white-space: nowrap;
   }
@@ -116,13 +122,14 @@
     letter-spacing: 0.06em; text-transform: uppercase;
   }
   .lang-seg {
-    display: grid; grid-template-columns: 1fr 1fr; gap: 5px;
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px;
     padding: 4px; border-radius: 12px; background: #f6f1ea;
   }
   .lang-btn {
-    border: 0; border-radius: 9px; padding: 8px 10px;
+    border: 0; border-radius: 9px; padding: 7px 4px;
     background: transparent; color: var(--muted);
-    font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer;
+    font: inherit; font-size: 12.5px; font-weight: 600; line-height: 1.25; cursor: pointer;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     transition: background .15s ease, color .15s ease, box-shadow .15s ease;
   }
   .lang-btn[aria-pressed="true"] {
@@ -241,6 +248,7 @@
     font-family: var(--mono); font-size: 13px; font-weight: 600;
     line-height: 1.5; letter-spacing: -0.01em; white-space: nowrap;
     vertical-align: baseline;
+    unicode-bidi: isolate;
     border: 1px solid transparent;
   }
   .tok-ip    { background: #fde2e8; color: #a33a5c; border-color: #f8c9d4; }
@@ -369,9 +377,9 @@
     .brand-group { gap: 10px; }
     .brand-name { font-size: 19px; }
     .shield { width: 26px; height: 26px; }
-    .local-pill { font-size: 11.5px; padding: 4px 10px 4px 8px; }
+    .local-pill { font-size: 11.5px; padding-block: 4px; padding-inline: 8px 10px; }
     .settings-btn { padding: 8px 12px; font-size: 13.5px; }
-    .settings-panel { width: 270px; padding: 14px; }
+    .settings-panel { width: 274px; padding: 14px; }
     .flow { padding: 24px 14px 0; }
     .card { padding: 20px 18px 22px; border-radius: 18px; }
     .step-head { margin-bottom: 12px; }
@@ -395,6 +403,10 @@
     .modal { padding: 18px 16px 16px; border-radius: 20px; }
     .restore-input { min-height: 92px; }
   }
+
+  /* ---------- RTL (العربية) ---------- */
+  html[dir="rtl"] * { letter-spacing: 0 !important; }
+  html[dir="rtl"] .settings-panel { right: auto; left: 0; }
 
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
@@ -420,6 +432,7 @@
           <path d="M11.4 14.4h9.2M11.4 18.2h5.8" fill="none" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round"/>
         </svg>
         <h1 class="brand-name" id="brandName">가림판</h1>
+        <span class="ver-chip" id="verChip">v0.3.2</span>
       </div>
       <span class="local-pill">
         <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
@@ -436,9 +449,16 @@
       </button>
       <div class="settings-panel" id="settingsPanel" role="dialog" aria-label="설정" hidden>
         <p class="panel-title" id="langTitle">언어</p>
-        <div class="lang-seg" role="group" aria-label="Language">
-          <button type="button" class="lang-btn" id="langKo" data-lang="ko" aria-pressed="true">한국어</button>
-          <button type="button" class="lang-btn" id="langEn" data-lang="en" aria-pressed="false">English</button>
+        <div class="lang-seg" id="langGroup" role="group" aria-label="Language">
+          <button type="button" class="lang-btn" id="langKo" data-lang="ko" aria-pressed="true" lang="ko">한국어</button>
+          <button type="button" class="lang-btn" id="langEn" data-lang="en" aria-pressed="false" lang="en">English</button>
+          <button type="button" class="lang-btn" id="langEs" data-lang="es" aria-pressed="false" lang="es">Español</button>
+          <button type="button" class="lang-btn" id="langZh" data-lang="zh" aria-pressed="false" lang="zh-CN">简体中文</button>
+          <button type="button" class="lang-btn" id="langJa" data-lang="ja" aria-pressed="false" lang="ja">日本語</button>
+          <button type="button" class="lang-btn" id="langAr" data-lang="ar" aria-pressed="false" lang="ar">العربية</button>
+          <button type="button" class="lang-btn" id="langFr" data-lang="fr" aria-pressed="false" lang="fr">Français</button>
+          <button type="button" class="lang-btn" id="langPt" data-lang="pt" aria-pressed="false" lang="pt">Português</button>
+          <button type="button" class="lang-btn" id="langVi" data-lang="vi" aria-pressed="false" lang="vi">Tiếng Việt</button>
         </div>
         <div class="panel-divider" role="presentation"></div>
         <p class="panel-title" id="itemsTitle">가릴 항목</p>
@@ -482,7 +502,7 @@
           <span class="check-label" id="catOrderLabel">주문·접수번호</span>
           <span class="tok tok-order">[ORDER_1]</span>
         </label>
-        <p class="panel-foot" id="panelFoot">바꾸는 즉시 결과가 다시 계산됩니다.</p>
+        <p class="panel-foot" id="panelFoot">바꾸는 즉시 결과가 다시 계산됩니다. 언어 선택만 이 세션에 기억합니다.</p>
       </div>
     </div>
   </div>
@@ -527,7 +547,7 @@
 
 <footer class="foot">
   <p id="footHonest">정규식 기반이라 100% 완벽 차단은 아닙니다 — 결과를 한 번 눈으로 확인하세요.</p>
-  <p class="foot-meta" id="footMeta">가림판 GarimPan · v0.3.1 · 외부 전송 0건 · 저장 0건 · 메모리 전용</p>
+  <p class="foot-meta" id="footMeta">가림판 GarimPan · v0.3.2 · 외부 전송 0건 · 내용 저장 0건 · 메모리 전용</p>
 </footer>
 
 <div class="modal-backdrop" id="restoreModal" hidden>
@@ -551,7 +571,7 @@
 </div>
 
 <noscript>
-  <p style="text-align:center;color:#8a4b32;font-size:13px;">이 도구는 JavaScript가 켜져 있어야 동작합니다.</p>
+  <p style="text-align:center;color:#8a4b32;font-size:13px;">이 도구는 JavaScript가 켜져 있어야 동작합니다. · This tool requires JavaScript.</p>
 </noscript>
 
 <script>
@@ -561,11 +581,11 @@
   const $ = (id) => document.getElementById(id);
 
   /* ------------------------------------------------------------------ *
-   * 1) 언어 문구 (한국어 / English)
+   * 1) 언어 문구 (9개 언어 · ko / en / es / zh / ja / ar / fr / pt / vi)
    * ------------------------------------------------------------------ */
   const I18N = {
     ko: {
-      docTitle: "가림판 (GarimPan) v0.3.1",
+      docTitle: "가림판 (GarimPan) v0.3.2",
       brand: "가림판",
       badge: "100% 로컬 · 업로드 0",
       settings: "설정",
@@ -579,7 +599,7 @@
       catCard: "카드번호",
       catAcct: "계좌번호",
       catOrder: "주문·접수번호",
-      panelFoot: "바꾸는 즉시 결과가 다시 계산됩니다.",
+      panelFoot: "바꾸는 즉시 결과가 다시 계산됩니다. 언어 선택만 이 세션에 기억합니다.",
       step1: "1. 텍스트 붙여넣기",
       clear: "전체 지우기",
       clearAria: "입력한 텍스트 전체 지우기",
@@ -596,7 +616,7 @@
       sample: "가짜 샘플로 테스트",
       restoreLink: "원문 복원",
       restoreTitle: "원문 복원",
-      restoreHint: "AI 답변에 남은 [IP_1] 같은 토큰을 지금 세션의 치환표로 원문으로 되돌립니다. 저장 0건 — 닫으면 사라집니다.",
+      restoreHint: "AI 답변에 남은 [IP_1] 같은 토큰을 지금 세션의 치환표로 원문으로 되돌립니다. 내용 저장 0건 — 닫으면 사라집니다.",
       restoreCount: (n) => "현재 치환표 " + n + "건",
       restorePlaceholder: "AI 답변을 여기에 붙여넣으면 토큰이 원문으로 바뀝니다.",
       restoreNoMap: "복원할 치환표가 없습니다 — 먼저 위에서 텍스트를 가려 주세요.",
@@ -606,11 +626,11 @@
       restoreCopiedAnnounce: "복원한 텍스트를 복사했습니다.",
       close: "닫기",
       footHonest: "정규식 기반이라 100% 완벽 차단은 아닙니다 — 결과를 한 번 눈으로 확인하세요.",
-      footMeta: "가림판 GarimPan · v0.3.1 · 외부 전송 0건 · 저장 0건 · 메모리 전용",
+      footMeta: "가림판 GarimPan · v0.3.2 · 외부 전송 0건 · 내용 저장 0건 · 메모리 전용",
       sampleText: "팀에 공유할 서버 설정입니다.\n서버 IP: 192.0.2.10\n문의: demo@example.com\n긴급 연락처: +82-10-0000-1234\nAPI 키: sk-demo000000000000000000000000\n카드번호: 4242 4242 4242 4242\n계좌번호: 110-123-456789\n주문번호: 001-A12345678"
     },
     en: {
-      docTitle: "GarimPan v0.3.1 — Local Text Redactor",
+      docTitle: "GarimPan v0.3.2 — Local Text Redactor",
       brand: "GarimPan",
       badge: "100% Local · No upload",
       settings: "Settings",
@@ -624,7 +644,7 @@
       catCard: "Card number",
       catAcct: "Bank account",
       catOrder: "Order / Receipt IDs",
-      panelFoot: "Results are recalculated the moment you toggle.",
+      panelFoot: "Results are recalculated the moment you toggle. Only your language choice is remembered for this session.",
       step1: "1. Paste text",
       clear: "Clear",
       clearAria: "Clear all entered text",
@@ -641,7 +661,7 @@
       sample: "Try fake sample",
       restoreLink: "Restore",
       restoreTitle: "Restore original",
-      restoreHint: "Turn tokens like [IP_1] in an AI reply back into the original text using this session's table. Nothing is stored — it's gone when you close.",
+      restoreHint: "Turn tokens like [IP_1] in an AI reply back into the original text using this session's table. No content is stored — it's gone when you close.",
       restoreCount: (n) => n + (n === 1 ? " entry" : " entries") + " in this session table",
       restorePlaceholder: "Paste the AI reply here — tokens turn back into the original text.",
       restoreNoMap: "No mapping table yet — mask some text above first.",
@@ -651,13 +671,366 @@
       restoreCopiedAnnounce: "Restored text copied to clipboard.",
       close: "Close",
       footHonest: "Regex-based, so not 100% perfect — give the result a quick look.",
-      footMeta: "GarimPan · v0.3.1 · zero upload · nothing stored · memory only",
+      footMeta: "GarimPan · v0.3.2 · zero upload · no content stored · memory only",
       sampleText: "Hey team, here is the server config:\nServer IP: 192.0.2.10\nReach out at demo@example.com\nUrgent line: +82-10-0000-1234\nAPI key: sk-demo000000000000000000000000\nCard: 4242 4242 4242 4242\nAccount: 110-123-456789\nOrder: 001-A12345678"
+    },
+    es: {
+      docTitle: "GarimPan v0.3.2 — Redactor de texto local",
+      brand: "GarimPan",
+      badge: "100 % local · 0 subidas",
+      settings: "Ajustes",
+      langTitle: "Idioma",
+      itemsTitle: "Elementos a ocultar",
+      catIp: "Dirección IP",
+      catEmail: "Correo electrónico",
+      catPhone: "Teléfono",
+      catKey: "Clave de API",
+      catRrn: "ID de residente (RRN)",
+      catCard: "Número de tarjeta",
+      catAcct: "Cuenta bancaria",
+      catOrder: "N.º de pedido / recibo",
+      panelFoot: "El resultado se recalcula al instante. Solo se recuerda el idioma elegido durante esta sesión.",
+      step1: "1. Pega el texto",
+      clear: "Borrar todo",
+      clearAria: "Borrar todo el texto introducido",
+      clearAnnounce: "Se borró todo el texto.",
+      inputPlaceholder: "Pega aquí el texto que vas a enviar a la IA.\nSe ocultan automáticamente IP, correos, teléfonos, claves de API, ID de residente, tarjetas, cuentas bancarias y n.º de pedido o recibo.",
+      count: (n) => n + (n === 1 ? " elemento ocultado automáticamente ↓" : " elementos ocultados automáticamente ↓"),
+      step2: "2. Texto seguro",
+      resultAria: "Resultado ocultado de forma segura",
+      resultPlaceholder: "El texto ocultado aparece aquí en tiempo real.",
+      copy: "Copiar texto seguro",
+      copied: "¡Copiado! ✓",
+      copyError: "Copia bloqueada · selecciona y copia manualmente",
+      copiedAnnounce: "Texto seguro copiado al portapapeles.",
+      sample: "Probar con un ejemplo falso",
+      restoreLink: "Restaurar original",
+      restoreTitle: "Restaurar original",
+      restoreHint: "Convierte los tokens como [IP_1] de la respuesta de la IA en el texto original con la tabla de esta sesión. No se guarda ningún contenido: desaparece al cerrar.",
+      restoreCount: (n) => n + (n === 1 ? " entrada en la tabla de esta sesión" : " entradas en la tabla de esta sesión"),
+      restorePlaceholder: "Pega aquí la respuesta de la IA y los tokens volverán a ser el texto original.",
+      restoreNoMap: "Aún no hay tabla de sustitución: oculta primero algún texto arriba.",
+      restoreOutLabel: "Texto restaurado (solo en tu pantalla)",
+      restoreAria: "Texto restaurado",
+      restoreCopy: "Copiar texto restaurado",
+      restoreCopiedAnnounce: "Texto restaurado copiado al portapapeles.",
+      close: "Cerrar",
+      footHonest: "Se basa en expresiones regulares, así que no es 100 % infalible: revisa el resultado con la vista.",
+      footMeta: "GarimPan · v0.3.2 · sin envíos · sin guardar contenido · solo memoria",
+      sampleText: "Hola equipo, esta es la configuración del servidor:\nIP del servidor: 192.0.2.10\nContacto: demo@example.com\nLínea urgente: +82-10-0000-1234\nClave de API: sk-demo000000000000000000000000\nTarjeta: 4242 4242 4242 4242\nCuenta: 110-123-456789\nPedido: 001-A12345678"
+    },
+    zh: {
+      docTitle: "GarimPan v0.3.2 — 本地文本脱敏工具",
+      brand: "GarimPan",
+      badge: "100% 本地 · 零上传",
+      settings: "设置",
+      langTitle: "语言",
+      itemsTitle: "要隐藏的内容",
+      catIp: "IP 地址",
+      catEmail: "电子邮箱",
+      catPhone: "电话号码",
+      catKey: "API 密钥",
+      catRrn: "居民身份证号 (RRN)",
+      catCard: "卡号",
+      catAcct: "银行账号",
+      catOrder: "订单号 / 受理号",
+      panelFoot: "切换后会立即重新计算结果。仅在本会话中记住语言选择。",
+      step1: "1. 粘贴文本",
+      clear: "全部清除",
+      clearAria: "清除已输入的全部文本",
+      clearAnnounce: "已清除全部文本。",
+      inputPlaceholder: "请在此粘贴要发送给 AI 的文本。\n将自动隐藏 IP、邮箱、电话、API 密钥、身份证号、卡号、银行账号和订单/受理号。",
+      count: (n) => "已自动隐藏 " + n + " 项 ↓",
+      step2: "2. 安全结果",
+      resultAria: "已安全隐藏的结果",
+      resultPlaceholder: "隐藏后的结果会实时显示在这里。",
+      copy: "复制安全文本",
+      copied: "已复制！✓",
+      copyError: "复制被拦截 · 请长按手动复制",
+      copiedAnnounce: "安全文本已复制到剪贴板。",
+      sample: "用假样本测试",
+      restoreLink: "还原原文",
+      restoreTitle: "还原原文",
+      restoreHint: "用本次会话的替换表，把 AI 回复中残留的 [IP_1] 等标记还原为原文。不保存任何内容——关闭后即消失。",
+      restoreCount: (n) => "当前替换表 " + n + " 条",
+      restorePlaceholder: "把 AI 回复粘贴到这里，标记会还原为原文。",
+      restoreNoMap: "还没有替换表——请先在上方隐藏一些文本。",
+      restoreOutLabel: "还原结果（仅限本屏幕）",
+      restoreAria: "还原后的结果",
+      restoreCopy: "复制还原结果",
+      restoreCopiedAnnounce: "已复制还原后的文本。",
+      close: "关闭",
+      footHonest: "基于正则表达式，无法做到 100% 完全拦截——请用眼睛确认一下结果。",
+      footMeta: "GarimPan · v0.3.2 · 零外部发送 · 不保存内容 · 仅存内存",
+      sampleText: "发给团队的服务器配置：\n服务器 IP：192.0.2.10\n联系：demo@example.com\n紧急电话：+82-10-0000-1234\nAPI 密钥：sk-demo000000000000000000000000\n卡号：4242 4242 4242 4242\n银行账号：110-123-456789\n订单号：001-A12345678"
+    },
+    ja: {
+      docTitle: "GarimPan v0.3.2 — ローカル伏せ字ツール",
+      brand: "GarimPan",
+      badge: "100% ローカル · アップロード 0",
+      settings: "設定",
+      langTitle: "言語",
+      itemsTitle: "隠す項目",
+      catIp: "IP アドレス",
+      catEmail: "メールアドレス",
+      catPhone: "電話番号",
+      catKey: "API キー",
+      catRrn: "住民登録番号 (RRN)",
+      catCard: "カード番号",
+      catAcct: "口座番号",
+      catOrder: "注文・受付番号",
+      panelFoot: "切り替えるとすぐに結果が再計算されます。言語の選択だけをこのセッションに記憶します。",
+      step1: "1. テキストを貼り付け",
+      clear: "すべて消去",
+      clearAria: "入力したテキストをすべて消去",
+      clearAnnounce: "入力したテキストをすべて消去しました。",
+      inputPlaceholder: "AI に送る前にテキストをここに貼り付けてください。\nIP・メール・電話番号・API キー・住民登録番号・カード番号・口座番号・注文・受付番号を自動で隠します。",
+      count: (n) => n + "件を自動で伏せました ↓",
+      step2: "2. 安全な結果",
+      resultAria: "安全に伏せた結果",
+      resultPlaceholder: "伏せた結果がここにリアルタイムで表示されます。",
+      copy: "安全なテキストをコピー",
+      copied: "コピーしました！✓",
+      copyError: "コピーがブロックされました · 長押しでコピー",
+      copiedAnnounce: "安全なテキストをコピーしました。",
+      sample: "ダミーサンプルで試す",
+      restoreLink: "原文に戻す",
+      restoreTitle: "原文に戻す",
+      restoreHint: "AI の返答に残った [IP_1] などのトークンを、このセッションの置換表で原文に戻します。内容の保存 0 件 — 閉じると消えます。",
+      restoreCount: (n) => "現在の置換表 " + n + "件",
+      restorePlaceholder: "AI の返答をここに貼り付けると、トークンが原文に戻ります。",
+      restoreNoMap: "戻す置換表がありません — まず上でテキストを伏せてください。",
+      restoreOutLabel: "復元された結果（この画面のみ）",
+      restoreAria: "復元された結果",
+      restoreCopy: "復元結果をコピー",
+      restoreCopiedAnnounce: "復元したテキストをコピーしました。",
+      close: "閉じる",
+      footHonest: "正規表現ベースのため 100% 完全に防げるわけではありません — 結果を一度目で確認してください。",
+      footMeta: "GarimPan · v0.3.2 · 外部送信 0 件 · 内容は保存しない · メモリのみ",
+      sampleText: "チームに共有するサーバー設定です。\nサーバー IP: 192.0.2.10\n連絡先: demo@example.com\n緊急連絡先: +82-10-0000-1234\nAPI キー: sk-demo000000000000000000000000\nカード番号: 4242 4242 4242 4242\n口座番号: 110-123-456789\n注文番号: 001-A12345678"
+    },
+    ar: {
+      docTitle: "GarimPan v0.3.2 — أداة إخفاء النصوص محليًا",
+      brand: "GarimPan",
+      badge: "محلي 100% · بلا رفع",
+      settings: "الإعدادات",
+      langTitle: "اللغة",
+      itemsTitle: "العناصر المراد إخفاؤها",
+      catIp: "عنوان IP",
+      catEmail: "البريد الإلكتروني",
+      catPhone: "رقم الهاتف",
+      catKey: "مفتاح API",
+      catRrn: "رقم الهوية الكورية (RRN)",
+      catCard: "رقم البطاقة",
+      catAcct: "رقم الحساب البنكي",
+      catOrder: "رقم الطلب / الإيصال",
+      panelFoot: "تُعاد النتيجة فورًا عند التغيير. يُحفظ اختيار اللغة فقط خلال هذه الجلسة.",
+      step1: "1. الصق النص",
+      clear: "مسح الكل",
+      clearAria: "مسح كل النص المُدخل",
+      clearAnnounce: "تم مسح كل النص المُدخل.",
+      inputPlaceholder: "الصق هنا النص الذي تريد إرساله إلى الذكاء الاصطناعي.\nستُخفى تلقائيًا عناوين IP والبريد الإلكتروني وأرقام الهواتف ومفاتيح API وأرقام الهوية وأرقام البطاقات والحسابات البنكية وأرقام الطلبات والإيصالات.",
+      count: (n) => (n === 0 ? "0 عنصر مخفي تلقائيًا ↓" : n === 1 ? "عنصر واحد مخفي تلقائيًا ↓" : n === 2 ? "عنصران مخفيان تلقائيًا ↓" : (n >= 3 && n <= 10 ? "تم إخفاء " + n + " عناصر تلقائيًا ↓" : "تم إخفاء " + n + " عنصرًا تلقائيًا ↓")),
+      step2: "2. النتيجة الآمنة",
+      resultAria: "النتيجة المخفية بأمان",
+      resultPlaceholder: "ستظهر النتيجة المخفية هنا مباشرةً.",
+      copy: "نسخ النص الآمن",
+      copied: "تم النسخ! ✓",
+      copyError: "تعذّر النسخ · اضغط مطولًا للنسخ",
+      copiedAnnounce: "تم نسخ النص الآمن إلى الحافظة.",
+      sample: "جرّب نموذجًا وهميًا",
+      restoreLink: "استعادة النص الأصلي",
+      restoreTitle: "استعادة النص الأصلي",
+      restoreHint: "يعيد الرموز مثل [IP_1] الموجودة في رد الذكاء الاصطناعي إلى النص الأصلي باستخدام جدول هذه الجلسة. لا يُحفظ أي محتوى — يختفي عند الإغلاق.",
+      restoreCount: (n) => "مدخلات جدول الاستبدال الحالية: " + n,
+      restorePlaceholder: "الصق رد الذكاء الاصطناعي هنا لتتحول الرموز إلى النص الأصلي.",
+      restoreNoMap: "لا يوجد جدول استبدال بعد — أخفِ بعض النصوص أعلاه أولًا.",
+      restoreOutLabel: "النص المستعاد (على شاشتك فقط)",
+      restoreAria: "النص المستعاد",
+      restoreCopy: "نسخ النص المستعاد",
+      restoreCopiedAnnounce: "تم نسخ النص المستعاد إلى الحافظة.",
+      close: "إغلاق",
+      footHonest: "تعتمد الأداة على التعبيرات النمطية، لذا فهي ليست حماية كاملة 100% — ألقِ نظرة على النتيجة قبل الاستخدام.",
+      footMeta: "GarimPan · v0.3.2 · بلا إرسال خارجي · لا يُحفظ المحتوى · في الذاكرة فقط",
+      sampleText: "إعداد الخادم لمشاركته مع الفريق.\nعنوان IP للخادم: 192.0.2.10\nللتواصل: demo@example.com\nرقم الطوارئ: +82-10-0000-1234\nمفتاح API: sk-demo000000000000000000000000\nرقم البطاقة: 4242 4242 4242 4242\nرقم الحساب: 110-123-456789\nرقم الطلب: 001-A12345678"
+    },
+    fr: {
+      docTitle: "GarimPan v0.3.2 — Masqueur de texte local",
+      brand: "GarimPan",
+      badge: "100 % local · 0 envoi",
+      settings: "Réglages",
+      langTitle: "Langue",
+      itemsTitle: "Éléments à masquer",
+      catIp: "Adresse IP",
+      catEmail: "E-mail",
+      catPhone: "Téléphone",
+      catKey: "Clé API",
+      catRrn: "N° de résident (RRN)",
+      catCard: "Numéro de carte",
+      catAcct: "Compte bancaire",
+      catOrder: "N° de commande / reçu",
+      panelFoot: "Le résultat est recalculé dès que vous cochez. Seul le choix de langue est mémorisé pour cette session.",
+      step1: "1. Collez le texte",
+      clear: "Tout effacer",
+      clearAria: "Effacer tout le texte saisi",
+      clearAnnounce: "Tout le texte saisi a été effacé.",
+      inputPlaceholder: "Collez ici le texte que vous allez envoyer à l'IA.\nLes IP, e-mails, téléphones, clés API, numéros de résident, cartes, comptes bancaires et n° de commande/reçu sont masqués automatiquement.",
+      count: (n) => n + (n === 1 ? " élément masqué automatiquement ↓" : " éléments masqués automatiquement ↓"),
+      step2: "2. Texte sécurisé",
+      resultAria: "Résultat masqué en toute sécurité",
+      resultPlaceholder: "Le texte masqué apparaît ici en temps réel.",
+      copy: "Copier le texte sécurisé",
+      copied: "Copié ! ✓",
+      copyError: "Copie bloquée · sélectionnez et copiez à la main",
+      copiedAnnounce: "Texte sécurisé copié dans le presse-papiers.",
+      sample: "Essayer un faux exemple",
+      restoreLink: "Restaurer l'original",
+      restoreTitle: "Restaurer l'original",
+      restoreHint: "Retransforme les jetons comme [IP_1] présents dans une réponse de l'IA en texte d'origine, grâce à la table de cette session. Aucun contenu n'est enregistré : tout disparaît à la fermeture.",
+      restoreCount: (n) => n + (n === 1 ? " entrée dans la table de cette session" : " entrées dans la table de cette session"),
+      restorePlaceholder: "Collez ici la réponse de l'IA : les jetons redeviennent le texte d'origine.",
+      restoreNoMap: "Pas encore de table de correspondance : masquez d'abord du texte ci-dessus.",
+      restoreOutLabel: "Texte restauré (sur votre écran uniquement)",
+      restoreAria: "Texte restauré",
+      restoreCopy: "Copier le texte restauré",
+      restoreCopiedAnnounce: "Texte restauré copié dans le presse-papiers.",
+      close: "Fermer",
+      footHonest: "Basé sur des expressions régulières : pas une protection parfaite à 100 % — vérifiez le résultat d'un coup d'œil.",
+      footMeta: "GarimPan · v0.3.2 · zéro envoi · aucun contenu enregistré · mémoire uniquement",
+      sampleText: "Bonjour l'équipe, voici la config du serveur :\nIP du serveur : 192.0.2.10\nContact : demo@example.com\nLigne urgente : +82-10-0000-1234\nClé API : sk-demo000000000000000000000000\nCarte : 4242 4242 4242 4242\nCompte : 110-123-456789\nCommande : 001-A12345678"
+    },
+    pt: {
+      docTitle: "GarimPan v0.3.2 — Mascarador de texto local",
+      brand: "GarimPan",
+      badge: "100% local · 0 envios",
+      settings: "Configurações",
+      langTitle: "Idioma",
+      itemsTitle: "Itens a ocultar",
+      catIp: "Endereço IP",
+      catEmail: "E-mail",
+      catPhone: "Telefone",
+      catKey: "Chave de API",
+      catRrn: "Registro de residente (RRN)",
+      catCard: "Número do cartão",
+      catAcct: "Conta bancária",
+      catOrder: "Nº do pedido / recibo",
+      panelFoot: "O resultado é recalculado na hora. Só a escolha de idioma é lembrada nesta sessão.",
+      step1: "1. Cole o texto",
+      clear: "Limpar tudo",
+      clearAria: "Limpar todo o texto digitado",
+      clearAnnounce: "Todo o texto foi limpo.",
+      inputPlaceholder: "Cole aqui o texto que vai enviar para a IA.\nIPs, e-mails, telefones, chaves de API, registros de residente, cartões, contas bancárias e nºs de pedido/recibo são ocultados automaticamente.",
+      count: (n) => n + (n === 1 ? " item ocultado automaticamente ↓" : " itens ocultados automaticamente ↓"),
+      step2: "2. Texto seguro",
+      resultAria: "Resultado ocultado com segurança",
+      resultPlaceholder: "O texto ocultado aparece aqui em tempo real.",
+      copy: "Copiar texto seguro",
+      copied: "Copiado! ✓",
+      copyError: "Cópia bloqueada · selecione e copie manualmente",
+      copiedAnnounce: "Texto seguro copiado para a área de transferência.",
+      sample: "Testar com exemplo fictício",
+      restoreLink: "Restaurar original",
+      restoreTitle: "Restaurar original",
+      restoreHint: "Converte tokens como [IP_1] na resposta da IA de volta ao texto original usando a tabela desta sessão. Nenhum conteúdo é salvo — desaparece ao fechar.",
+      restoreCount: (n) => n + (n === 1 ? " entrada na tabela desta sessão" : " entradas na tabela desta sessão"),
+      restorePlaceholder: "Cole aqui a resposta da IA e os tokens voltam a ser o texto original.",
+      restoreNoMap: "Ainda não há tabela de substituição — oculte algum texto acima primeiro.",
+      restoreOutLabel: "Texto restaurado (só nesta tela)",
+      restoreAria: "Texto restaurado",
+      restoreCopy: "Copiar texto restaurado",
+      restoreCopiedAnnounce: "Texto restaurado copiado para a área de transferência.",
+      close: "Fechar",
+      footHonest: "Baseado em expressões regulares, não é 100% infalível — confira o resultado com os olhos.",
+      footMeta: "GarimPan · v0.3.2 · zero envio · nada do conteúdo salvo · só em memória",
+      sampleText: "Oi pessoal, esta é a configuração do servidor:\nIP do servidor: 192.0.2.10\nContato: demo@example.com\nLinha urgente: +82-10-0000-1234\nChave de API: sk-demo000000000000000000000000\nCartão: 4242 4242 4242 4242\nConta: 110-123-456789\nPedido: 001-A12345678"
+    },
+    vi: {
+      docTitle: "GarimPan v0.3.2 — Công cụ che văn bản cục bộ",
+      brand: "GarimPan",
+      badge: "100% cục bộ · 0 tải lên",
+      settings: "Cài đặt",
+      langTitle: "Ngôn ngữ",
+      itemsTitle: "Mục cần ẩn",
+      catIp: "Địa chỉ IP",
+      catEmail: "Email",
+      catPhone: "Số điện thoại",
+      catKey: "Khóa API",
+      catRrn: "Số định danh cư dân (RRN)",
+      catCard: "Số thẻ",
+      catAcct: "Số tài khoản ngân hàng",
+      catOrder: "Mã đơn hàng / tiếp nhận",
+      panelFoot: "Kết quả được tính lại ngay khi thay đổi. Chỉ lựa chọn ngôn ngữ được ghi nhớ trong phiên này.",
+      step1: "1. Dán văn bản",
+      clear: "Xóa tất cả",
+      clearAria: "Xóa toàn bộ văn bản đã nhập",
+      clearAnnounce: "Đã xóa toàn bộ văn bản.",
+      inputPlaceholder: "Dán văn bản định gửi cho AI vào đây.\nIP, email, số điện thoại, khóa API, số định danh cư dân, số thẻ, số tài khoản ngân hàng và mã đơn hàng sẽ được ẩn tự động.",
+      count: (n) => "Đã tự động ẩn " + n + " mục ↓",
+      step2: "2. Kết quả an toàn",
+      resultAria: "Kết quả đã được che an toàn",
+      resultPlaceholder: "Văn bản đã che sẽ hiện ở đây theo thời gian thực.",
+      copy: "Sao chép văn bản an toàn",
+      copied: "Đã sao chép! ✓",
+      copyError: "Không sao chép được · hãy nhấn giữ để sao chép",
+      copiedAnnounce: "Đã sao chép văn bản an toàn vào bộ nhớ tạm.",
+      sample: "Thử với mẫu giả",
+      restoreLink: "Khôi phục văn bản gốc",
+      restoreTitle: "Khôi phục văn bản gốc",
+      restoreHint: "Dùng bảng thay thế của phiên này để đổi các mã như [IP_1] trong câu trả lời AI trở lại văn bản gốc. Không lưu nội dung — đóng lại là mất.",
+      restoreCount: (n) => "Bảng thay thế hiện có " + n + " mục",
+      restorePlaceholder: "Dán câu trả lời của AI vào đây, các mã sẽ tự đổi lại thành văn bản gốc.",
+      restoreNoMap: "Chưa có bảng thay thế — hãy che văn bản ở trên trước.",
+      restoreOutLabel: "Kết quả khôi phục (chỉ trên màn hình của bạn)",
+      restoreAria: "Kết quả đã khôi phục",
+      restoreCopy: "Sao chép kết quả khôi phục",
+      restoreCopiedAnnounce: "Đã sao chép văn bản khôi phục.",
+      close: "Đóng",
+      footHonest: "Dựa trên biểu thức chính quy nên không chặn được 100% — hãy nhìn qua kết quả một lần.",
+      footMeta: "GarimPan · v0.3.2 · không gửi ra ngoài · không lưu nội dung · chỉ trong bộ nhớ",
+      sampleText: "Cấu hình máy chủ để gửi cho nhóm.\nIP máy chủ: 192.0.2.10\nLiên hệ: demo@example.com\nSố khẩn cấp: +82-10-0000-1234\nKhóa API: sk-demo000000000000000000000000\nSố thẻ: 4242 4242 4242 4242\nSố tài khoản: 110-123-456789\nMã đơn hàng: 001-A12345678"
     }
   };
 
+  const LANGS = [
+    { code: "ko", btn: "langKo", dir: "ltr" },
+    { code: "en", btn: "langEn", dir: "ltr" },
+    { code: "es", btn: "langEs", dir: "ltr" },
+    { code: "zh", btn: "langZh", dir: "ltr" },
+    { code: "ja", btn: "langJa", dir: "ltr" },
+    { code: "ar", btn: "langAr", dir: "rtl" },
+    { code: "fr", btn: "langFr", dir: "ltr" },
+    { code: "pt", btn: "langPt", dir: "ltr" },
+    { code: "vi", btn: "langVi", dir: "ltr" }
+  ];
+  const LANG_STORE_KEY = "garimpan.lang";
+
   let lang = "ko";
   const t = () => I18N[lang];
+
+  // 언어 선택만 sessionStorage 에 기억한다 (텍스트 내용은 저장하지 않음 · 실패해도 동작)
+  function readStoredLang() {
+    try {
+      const v = sessionStorage.getItem(LANG_STORE_KEY);
+      return I18N[v] ? v : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function storeLang(code) {
+    try { sessionStorage.setItem(LANG_STORE_KEY, code); } catch (e) {}
+  }
+
+  function detectLang() {
+    const stored = readStoredLang();
+    if (stored) return stored;
+    try {
+      const raw = navigator.language || (navigator.languages && navigator.languages[0]) || "";
+      const base = String(raw).toLowerCase().split("-")[0];
+      if (I18N[base]) return base;
+    } catch (e) {}
+    return "ko";
+  }
 
   function applyI18n() {
     const d = t();
@@ -666,6 +1039,7 @@
     $("badgeText").textContent = d.badge;
     $("settingsLabel").textContent = d.settings;
     $("langTitle").textContent = d.langTitle;
+    $("langGroup").setAttribute("aria-label", d.langTitle);
     $("itemsTitle").textContent = d.itemsTitle;
     $("catIpLabel").textContent = d.catIp;
     $("catEmailLabel").textContent = d.catEmail;
@@ -1147,11 +1521,17 @@
     if (typeof $("rawInput").focus === "function") $("rawInput").focus();
   }
 
-  function setLang(next) {
-    lang = next === "en" ? "en" : "ko";
+  function setLang(next, remember) {
+    lang = I18N[next] ? next : "ko";
+    const info = LANGS.filter((l) => l.code === lang)[0] || LANGS[0];
     document.documentElement.lang = lang;
-    $("langKo").setAttribute("aria-pressed", String(lang === "ko"));
-    $("langEn").setAttribute("aria-pressed", String(lang === "en"));
+    document.documentElement.dir = info.dir;
+    LANGS.forEach((l) => {
+      const b = $(l.btn);
+      if (b) b.setAttribute("aria-pressed", String(l.code === lang));
+    });
+    // 사용자가 직접 고른 언어만 저장한다 (초기 자동 감지 값은 저장하지 않아 저장된 선택을 덮어쓰지 않는다)
+    if (remember) storeLang(lang);
     applyI18n();
     render();
   }
@@ -1204,10 +1584,12 @@
   $("restoreModal").addEventListener("click", (e) => {
     if (e && e.target === $("restoreModal")) closeRestore(true);
   });
-  $("langKo").addEventListener("click", () => setLang("ko"));
-  $("langEn").addEventListener("click", () => setLang("en"));
+  LANGS.forEach((l) => {
+    const b = $(l.btn);
+    if (b) b.addEventListener("click", () => setLang(l.code, true));
+  });
 
-  setLang("ko");
+  setLang(detectLang());
 })();
 </script>
 </body>
