@@ -1,5 +1,7 @@
 # 🔒 가림판 (GarimPan) v0.3.2
 
+[![첫선 Verified Debut](https://cheotseon.com/expo/verified/entry-my5gmyec-d5a2f.svg)](https://cheotseon.com/expo/cert/CS-R1-E1254)
+
 > 🌐 **English README (Drawerrr AI data leakage safety challenge submission): [README_EN.md](README_EN.md)**
 
 **Local Text Redactor — AI에 올리기 전, 내 PC 브라우저에서만 민감정보를 일관 토큰으로 가리고 복원하는 초단순 단일 HTML 도구**
